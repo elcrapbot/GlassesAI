@@ -1,0 +1,7 @@
+[Unit]
+Description=GlassesAI Supervisor Loop
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/daniel/GlassesAI
+ExecStart=/home/daniel/GlassesAI/.ai/bin/ai-supervisor

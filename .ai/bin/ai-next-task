@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+STATE_FILE="$REPO_ROOT/.ai/BIG_BOARD_STATE.tsv"
+
+candidate="$(awk -F '\t' '
+  NR == 1 { next }
+  $2 == "RED" || $2 == "YELLOW" { print $1 "\t" $2; exit }
+' "$STATE_FILE")"
+
+if [[ -z "$candidate" ]]; then
+  echo "declare_magic_hour"
+  exit 0
+fi
+
+workstream="${candidate%%$'\t'*}"
+color="${candidate##*$'\t'}"
+printf 'next_task=%s\nstatus=%s\n' "$workstream" "$color"

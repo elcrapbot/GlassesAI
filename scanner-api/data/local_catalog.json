@@ -1,0 +1,9 @@
+[
+  {
+    "barcode": "1588913761141",
+    "product_name": "Fixture Item",
+    "price": 72.0,
+    "source": "local_catalog",
+    "match_type": "exact_barcode"
+  }
+]

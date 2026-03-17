@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+LOG_FILE="$REPO_ROOT/.ai/DAILY_AGENT_LOG.md"
+
+ACTOR="${AI_ACTOR:-unknown}"
+WORKSTREAM="${AI_WORKSTREAM:-}"
+START_COLOR="${AI_START_COLOR:-}"
+END_COLOR="${AI_END_COLOR:-}"
+WHAT_CHANGED="${AI_WHAT_CHANGED:-}"
+FILES="${AI_FILES:-none}"
+TESTS="${AI_TESTS:-none}"
+
+if [[ -z "$WORKSTREAM" || -z "$START_COLOR" || -z "$END_COLOR" || -z "$WHAT_CHANGED" ]]; then
+  echo "usage via env: AI_ACTOR AI_WORKSTREAM AI_START_COLOR AI_END_COLOR AI_WHAT_CHANGED [AI_FILES] [AI_TESTS]"
+  exit 2
+fi
+
+stamp="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+if [[ ! -f "$LOG_FILE" ]]; then
+  printf '# Daily Agent Log\n\n' > "$LOG_FILE"
+fi
+
+{
+  printf -- '- %s [%s]\n' "$stamp" "$ACTOR"
+  printf -- '  - actor: %s\n' "$ACTOR"
+  printf -- '  - workstream: %s\n' "$WORKSTREAM"
+  printf -- '  - start_color: %s\n' "$START_COLOR"
+  printf -- '  - end_color: %s\n' "$END_COLOR"
+  printf -- '  - what_changed: %s\n' "$WHAT_CHANGED"
+  printf -- '  - files: %s\n' "$FILES"
+  printf -- '  - tests: %s\n' "$TESTS"
+} >> "$LOG_FILE"
+
+echo "logged work note for $ACTOR / $WORKSTREAM"

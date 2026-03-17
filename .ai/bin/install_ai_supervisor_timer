@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+UNIT_SRC_DIR="$REPO_ROOT/.ai/systemd"
+UNIT_DST_DIR="${HOME}/.config/systemd/user"
+
+mkdir -p "$UNIT_DST_DIR"
+cp "$UNIT_SRC_DIR"/ai-supervisor.service "$UNIT_DST_DIR"/
+cp "$UNIT_SRC_DIR"/ai-supervisor.timer "$UNIT_DST_DIR"/
+cp "$UNIT_SRC_DIR"/ai-daily-evaluate.service "$UNIT_DST_DIR"/
+cp "$UNIT_SRC_DIR"/ai-daily-evaluate.timer "$UNIT_DST_DIR"/
+
+systemctl --user daemon-reload
+systemctl --user enable --now ai-supervisor.timer
+systemctl --user enable --now ai-daily-evaluate.timer
+systemctl --user start ai-supervisor.service
+systemctl --user start ai-daily-evaluate.service
+systemctl --user status ai-supervisor.timer --no-pager

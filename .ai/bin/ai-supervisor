@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+WORK_LOG="$AI_DIR/WORK_LOG.md"
+HEARTBEAT="$AI_DIR/HEARTBEAT.md"
+MAGIC_HOUR_FILE="$AI_DIR/MAGIC_HOUR.md"
+SUPERVISOR_STATUS="$AI_DIR/SUPERVISOR_STATUS.md"
+REVIEW_GAP_CHECK="$AI_DIR/bin/ai-review-gap"
+
+IDLE_SECONDS="${AI_SUPERVISOR_IDLE_SECONDS:-1200}"
+MAGIC_HOUR_HOUR="${AI_MAGIC_HOUR_HOUR:-20}"
+SESSIONS=(codex gemini qwen ops)
+
+log_note() {
+  local message="$1"
+  if [[ ! -f "$WORK_LOG" ]]; then
+    printf '# Work Log\n\n' > "$WORK_LOG"
+  fi
+  printf -- '- %s [supervisor] %s\n' "$(date '+%Y-%m-%d %H:%M:%S %Z')" "$message" >> "$WORK_LOG"
+}
+
+session_bootstrap_command() {
+  local name="$1"
+  case "$name" in
+    codex)
+      printf "bash -lc 'cd %q && .ai/bin/ai-status && printf \"Supervisor started codex session.\\\\n\" && exec codex'" "$REPO_ROOT"
+      ;;
+    gemini)
+      printf "bash -lc 'cd %q && .ai/bin/ai-status && printf \"Supervisor started gemini session.\\\\n\" && exec gemini'" "$REPO_ROOT"
+      ;;
+    qwen)
+      printf "bash -lc 'cd %q && .ai/bin/ai-status && printf \"Supervisor started qwen session. Use review or chat tooling here.\\\\n\" && exec bash'" "$REPO_ROOT"
+      ;;
+    ops)
+      printf "bash -lc 'cd %q && .ai/bin/ai-status && printf \"Supervisor started ops session.\\\\n\" && exec bash'" "$REPO_ROOT"
+      ;;
+  esac
+}
+
+ensure_session() {
+  local name="$1"
+  if tmux has-session -t "$name" 2>/dev/null; then
+    return
+  fi
+  local cmd
+  cmd="$(session_bootstrap_command "$name")"
+  tmux new-session -d -s "$name" -c "$REPO_ROOT" "$cmd"
+  log_note "created tmux session $name"
+}
+
+read_next_task() {
+  local next_output
+  next_output="$("$REPO_ROOT/.ai/bin/ai-next-task")"
+  NEXT_TASK="$(printf '%s\n' "$next_output" | awk -F= '/^next_task=/{print $2}')"
+  NEXT_STATUS="$(printf '%s\n' "$next_output" | awk -F= '/^status=/{print $2}')"
+  if [[ -z "${NEXT_TASK:-}" ]]; then
+    NEXT_TASK="declare_magic_hour"
+  fi
+}
+
+maybe_run_magic_hour() {
+  local today hour last_run
+  today="$(date '+%Y-%m-%d')"
+  hour="$(date '+%H')"
+  last_run="$(grep -m1 '^- Last run:' "$MAGIC_HOUR_FILE" 2>/dev/null | sed 's/^- [^:]*:[[:space:]]*//' || true)"
+
+  if [[ "$NEXT_TASK" == "declare_magic_hour" ]]; then
+    "$REPO_ROOT/.ai/bin/ai-magic-hour" >/dev/null 2>&1 || true
+    log_note "triggered magic hour because no red/yellow tasks remained"
+    return
+  fi
+
+  if [[ "$hour" != "$(printf '%02d' "$MAGIC_HOUR_HOUR")" ]]; then
+    return
+  fi
+
+  if [[ "$last_run" == "$today"* ]]; then
+    return
+  fi
+
+  "$REPO_ROOT/.ai/bin/ai-magic-hour" >/dev/null 2>&1 || true
+  log_note "triggered scheduled magic hour"
+}
+
+handle_qwen_review_gap() {
+  local pane_cmd
+  if [[ ! -x "$REVIEW_GAP_CHECK" ]]; then
+    return
+  fi
+
+  if review_gap_output="$("$REVIEW_GAP_CHECK" 2>&1)"; then
+    REVIEW_GAP_STATUS="clear"
+    REVIEW_GAP_DETAIL="$review_gap_output"
+    return
+  fi
+
+  REVIEW_GAP_STATUS="gap"
+  REVIEW_GAP_DETAIL="$review_gap_output"
+  log_note "detected qwen review gap: $review_gap_output"
+  tmux display-message -t qwen "Supervisor nudge: Codex changes need Qwen review now"
+  pane_cmd="$(tmux display-message -p -t qwen:0.0 '#{pane_current_command}' 2>/dev/null || echo unknown)"
+  if [[ "$pane_cmd" == "bash" || "$pane_cmd" == "sh" ]]; then
+    tmux send-keys -t qwen:0.0 "cd '$REPO_ROOT' && .ai/bin/ai-status && bash .ai/bin/qwen_review.sh" C-m
+    log_note "triggered qwen_review.sh in qwen session due to review gap"
+  fi
+}
+
+nudge_session_if_idle() {
+  local name="$1"
+  local now activity age pane_cmd
+  now="$(date +%s)"
+  activity="$(tmux display-message -p -t "$name" '#{session_activity}' 2>/dev/null || echo 0)"
+  pane_cmd="$(tmux display-message -p -t "$name:0.0" '#{pane_current_command}' 2>/dev/null || echo unknown)"
+  age=$(( now - activity ))
+
+  if (( age < IDLE_SECONDS )); then
+    return
+  fi
+
+  tmux display-message -t "$name" "Supervisor nudge: reorient to [$NEXT_STATUS] $NEXT_TASK and run .ai/bin/ai-status"
+  if [[ "$pane_cmd" == "bash" || "$pane_cmd" == "sh" ]]; then
+    tmux send-keys -t "$name:0.0" "cd '$REPO_ROOT' && .ai/bin/ai-status && .ai/bin/ai-watchdog || true" C-m
+  fi
+  log_note "nudged idle session $name toward [$NEXT_STATUS] $NEXT_TASK"
+}
+
+main() {
+  if ! command -v tmux >/dev/null 2>&1; then
+    log_note "tmux missing; supervisor could not ensure sessions"
+    exit 1
+  fi
+
+  read_next_task
+
+  for session_name in "${SESSIONS[@]}"; do
+    ensure_session "$session_name"
+  done
+
+  for session_name in "${SESSIONS[@]}"; do
+    nudge_session_if_idle "$session_name"
+  done
+
+  handle_qwen_review_gap
+  maybe_run_magic_hour
+
+  {
+    printf '# Supervisor Status\n\n'
+    printf -- '- Last run: %s\n' "$(date '+%Y-%m-%d %H:%M:%S %Z')"
+    printf -- '- Idle threshold seconds: %s\n' "$IDLE_SECONDS"
+    printf -- '- Next task: %s\n' "$NEXT_TASK"
+    printf -- '- Next task color: %s\n' "$NEXT_STATUS"
+    printf -- '- Managed sessions: %s\n' "${SESSIONS[*]}"
+    printf -- '- Qwen review gap: %s\n' "${REVIEW_GAP_STATUS:-unknown}"
+    printf -- '- Qwen review detail: %s\n' "${REVIEW_GAP_DETAIL:-unknown}"
+  } > "$SUPERVISOR_STATUS"
+}
+
+main "$@"

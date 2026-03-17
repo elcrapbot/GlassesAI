@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+LOG_FILE="$REPO_ROOT/.ai/PEER_REVIEW_LOG.md"
+
+REVIEWER="${AI_REVIEWER:-unknown}"
+SUBJECT="${AI_SUBJECT:-}"
+WORKSTREAM="${AI_WORKSTREAM:-}"
+VERDICT="${AI_VERDICT:-}"
+ASSESSMENT="${AI_ASSESSMENT:-}"
+EVIDENCE="${AI_EVIDENCE:-none}"
+
+if [[ -z "$SUBJECT" || -z "$WORKSTREAM" || -z "$VERDICT" || -z "$ASSESSMENT" ]]; then
+  echo "usage via env: AI_REVIEWER AI_SUBJECT AI_WORKSTREAM AI_VERDICT AI_ASSESSMENT [AI_EVIDENCE]"
+  exit 2
+fi
+
+stamp="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+if [[ ! -f "$LOG_FILE" ]]; then
+  printf '# Peer Review Log\n\n' > "$LOG_FILE"
+fi
+
+{
+  printf -- '- %s [%s]\n' "$stamp" "$REVIEWER"
+  printf -- '  - reviewer: %s\n' "$REVIEWER"
+  printf -- '  - subject: %s\n' "$SUBJECT"
+  printf -- '  - workstream: %s\n' "$WORKSTREAM"
+  printf -- '  - verdict: %s\n' "$VERDICT"
+  printf -- '  - assessment: %s\n' "$ASSESSMENT"
+  printf -- '  - evidence: %s\n' "$EVIDENCE"
+} >> "$LOG_FILE"
+
+echo "logged peer review for $SUBJECT / $WORKSTREAM"

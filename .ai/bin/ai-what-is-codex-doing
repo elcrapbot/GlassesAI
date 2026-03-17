@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+
+echo "== Supervisor =="
+sed -n '1,40p' "$AI_DIR/SUPERVISOR_STATUS.md" 2>/dev/null || true
+echo
+echo "== Daily Agent Log: codex =="
+grep -n "actor: codex" -A6 "$AI_DIR/DAILY_AGENT_LOG.md" 2>/dev/null || echo "No codex daily work note found."
+echo
+echo "== Peer Review About codex =="
+grep -n "subject: codex" -A6 "$AI_DIR/PEER_REVIEW_LOG.md" 2>/dev/null || echo "No peer review note about codex found."
+echo
+echo "== Recent Work Log Mentions =="
+grep -n "codex" "$AI_DIR/WORK_LOG.md" 2>/dev/null | tail -n 10 || echo "No recent codex mentions found."

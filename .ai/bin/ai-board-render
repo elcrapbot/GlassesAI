@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+STATE_FILE="$AI_DIR/BIG_BOARD_STATE.tsv"
+BOARD_FILE="$AI_DIR/BIG_BOARD.md"
+HEARTBEAT_FILE="$AI_DIR/HEARTBEAT.md"
+EXECUTION_BOARD="$AI_DIR/EXECUTION_BOARD.md"
+
+last_heartbeat="$(grep -m1 '^- Last update:' "$HEARTBEAT_FILE" 2>/dev/null | sed 's/^- [^:]*:[[:space:]]*//' || true)"
+if [[ -z "$last_heartbeat" ]]; then
+  last_heartbeat="unknown"
+fi
+
+milestone_rows="$(
+  awk '
+    BEGIN { capture=0 }
+    /^\| ID / { capture=1; next }
+    capture && /^\| ---/ { next }
+    capture && /^\| M/ { print }
+    capture && !/^\|/ { exit }
+  ' "$EXECUTION_BOARD" | while IFS='|' read -r _ id due owner status risk deliverable notes _; do
+    id="$(echo "$id" | xargs)"
+    due="$(echo "$due" | xargs)"
+    status="$(echo "$status" | xargs)"
+    color="RED"
+    meaning="Not started"
+    case "$status" in
+      completed) color="GREEN"; meaning="Completed and verified";;
+      in_progress) color="YELLOW"; meaning="Active but not closed";;
+      pending) color="RED"; meaning="Not done";;
+    esac
+    printf '| %s | %s | %s | %s | %s |\n' "$id" "$due" "$status" "$color" "$meaning"
+  done
+)"
+
+{
+  printf '# Big Board\n\n'
+  printf 'As of last heartbeat: %s\n\n' "$last_heartbeat"
+  printf '## Status Key\n\n'
+  printf -- '- `RED`: code or review work not done\n'
+  printf -- '- `YELLOW`: partial, unverified, or known gaps/errors remain\n'
+  printf -- '- `GREEN`: tested without error and performs the task as currently engineered\n\n'
+  printf '## Active Work Rule\n\n'
+  printf -- '- Every heartbeat must declare one `RED` or `YELLOW` board task as the active work target.\n'
+  printf -- '- `GREEN` tasks are not valid heartbeat targets unless they regress back to `YELLOW`.\n'
+  printf -- '- If a session cannot name a `RED` or `YELLOW` task, it is off-plan.\n'
+  printf -- '- Any AI may downgrade a status with a written reason.\n'
+  printf -- '- Only a different AI may upgrade a status, and only during magic hour with a written reason.\n'
+  printf -- '- If no `RED` or `YELLOW` tasks remain, declare magic hour.\n\n'
+  printf '## Agent Roles\n\n'
+  printf -- '- Codex: builder and delivery owner\n'
+  printf -- '- Gemini: architecture and feasibility reviewer\n'
+  printf -- '- Qwen: independent code/runtime reviewer\n\n'
+  printf '## Workstream Board\n\n'
+  printf '| Workstream | System Status | Codex | Gemini | Qwen | Evidence |\n'
+  printf '| --- | --- | --- | --- | --- | --- |\n'
+  awk 'BEGIN { FS="\t" } NR>1 { printf("| %s | %s | %s | %s | %s | %s |\n",$1,$2,$3,$4,$5,$6) }' "$STATE_FILE"
+  printf '\n## Milestone View\n\n'
+  printf '| Milestone | Due | Status | Color | Meaning |\n'
+  printf '| --- | --- | --- | --- | --- |\n'
+  printf '%s\n' "$milestone_rows"
+  printf '\n## Biggest Difference From The Original Architecture File\n\n'
+  printf -- '- contour cropper instead of YOLO\n'
+  printf -- '- placeholder OCR instead of production OCR\n'
+  printf -- '- local catalog + Google retailer candidate search instead of PA-API / Go-UPC / Barcode Lookup stack\n'
+  printf -- '- working coordination and review tooling that did not exist in the original note\n\n'
+  printf '## Current Whip\n\n'
+  printf -- '- Delivery owner: Codex\n'
+  printf -- '- Review pressure: Gemini and Qwen\n'
+  printf -- '- Foreman mechanism: `EXECUTION_BOARD.md`, `WATCHDOG.md`, `HEARTBEAT.md`, `MAGIC_HOUR.md`, `BIG_BOARD_STATE.tsv`, and `ai-watchdog`\n'
+} > "$BOARD_FILE"

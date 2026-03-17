@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cat <<'EOF'
+Attach commands:
+
+tmux attach -t codex
+tmux attach -t gemini
+tmux attach -t qwen
+tmux attach -t ops
+EOF

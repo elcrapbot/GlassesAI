@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+MAGIC_HOUR_FILE="$AI_DIR/MAGIC_HOUR.md"
+WORK_LOG="$AI_DIR/WORK_LOG.md"
+STAMP="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+MODE="${1:-run}"
+
+mkdir -p "$AI_DIR"
+
+run_cmd() {
+  local label="$1"
+  shift
+  local output
+  if output="$("$@" 2>&1)"; then
+    printf -- '- %s: PASS\n' "$label" >> "$MAGIC_HOUR_FILE"
+    if [[ -n "$output" ]]; then
+      printf '```text\n%s\n```\n' "$output" >> "$MAGIC_HOUR_FILE"
+    fi
+  else
+    printf -- '- %s: FAIL\n' "$label" >> "$MAGIC_HOUR_FILE"
+    if [[ -n "$output" ]]; then
+      printf '```text\n%s\n```\n' "$output" >> "$MAGIC_HOUR_FILE"
+    fi
+  fi
+}
+
+if [[ "$MODE" == "plan" ]]; then
+  cat <<'EOF'
+magic_hour_default=20:00 America/Toronto
+steps=
+  1. scanner smoke test
+  2. scanner handoff smoke test
+  3. ai-watchdog
+  4. gemini review
+  5. qwen review
+  6. update BIG_BOARD.md and CURRENT_STATE.md
+EOF
+  exit 0
+fi
+
+{
+  printf '# Magic Hour\n\n'
+  printf -- '- Last run: %s\n' "$STAMP"
+  printf -- '- Purpose: daily audit, test, and review pass for project health\n'
+  printf -- '- Default magic hour: 20:00 America/Toronto\n'
+  printf '\n## Checks\n\n'
+} > "$MAGIC_HOUR_FILE"
+
+run_cmd "scanner smoke" /home/daniel/GlassesAI/scanner-api/.venv/bin/python /home/daniel/GlassesAI/scanner-api/smoke_test.py
+run_cmd "scanner handoff smoke" /home/daniel/GlassesAI/scanner-api/.venv/bin/python /home/daniel/GlassesAI/scanner-api/handoff_smoke_test.py
+run_cmd "watchdog" /home/daniel/GlassesAI/.ai/bin/ai-watchdog
+run_cmd "gemini review" /bin/bash /home/daniel/GlassesAI/.ai/bin/gemini_review.sh
+run_cmd "qwen review" /bin/bash /home/daniel/GlassesAI/.ai/bin/qwen_review.sh
+
+printf '\n## Improvement Rule\n\n' >> "$MAGIC_HOUR_FILE"
+printf -- '- After this run, update `BIG_BOARD.md` and `CURRENT_STATE.md` with what improved, what failed, and what stays red.\n' >> "$MAGIC_HOUR_FILE"
+
+if [[ ! -f "$WORK_LOG" ]]; then
+  printf '# Work Log\n\n' > "$WORK_LOG"
+fi
+printf -- '- %s [codex] magic_hour run completed; see .ai/MAGIC_HOUR.md for audit/test/review results.\n' "$STAMP" >> "$WORK_LOG"

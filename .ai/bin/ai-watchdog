@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+HEARTBEAT="$AI_DIR/HEARTBEAT.md"
+EXECUTION_BOARD="$AI_DIR/EXECUTION_BOARD.md"
+MAGIC_HOUR="$AI_DIR/MAGIC_HOUR.md"
+REVIEW_GAP_CHECK="$AI_DIR/bin/ai-review-gap"
+
+if [[ ! -f "$HEARTBEAT" ]]; then
+  echo "status=at_risk reason=missing_heartbeat"
+  exit 1
+fi
+
+if [[ ! -f "$EXECUTION_BOARD" ]]; then
+  echo "status=at_risk reason=missing_execution_board"
+  exit 1
+fi
+
+milestone="$(grep -m1 '^- Milestone:' "$HEARTBEAT" | sed 's/^- [^:]*:[[:space:]]*//')"
+board_task="$(grep -m1 '^- Board task:' "$HEARTBEAT" | sed 's/^- [^:]*:[[:space:]]*//')"
+board_color="$(grep -m1 '^- Board color:' "$HEARTBEAT" | sed 's/^- [^:]*:[[:space:]]*//')"
+risk="$(grep -m1 '^- Risk:' "$HEARTBEAT" | sed 's/^- [^:]*:[[:space:]]*//')"
+blocker="$(grep -m1 '^- Blocker:' "$HEARTBEAT" | sed 's/^- [^:]*:[[:space:]]*//')"
+
+if [[ -z "$milestone" || "$milestone" == "unassigned" ]]; then
+  echo "status=at_risk reason=unassigned_milestone"
+  exit 1
+fi
+
+if [[ -z "$board_task" || "$board_task" == "unassigned" ]]; then
+  echo "status=at_risk reason=unassigned_board_task milestone=$milestone"
+  exit 1
+fi
+
+if [[ "$board_color" != "RED" && "$board_color" != "YELLOW" ]]; then
+  echo "status=at_risk reason=invalid_board_color milestone=$milestone board_color=${board_color:-missing}"
+  exit 1
+fi
+
+if [[ "$risk" == "high" || "$risk" == "overdue" ]]; then
+  echo "status=at_risk reason=high_risk milestone=$milestone blocker=$blocker"
+  exit 1
+fi
+
+if [[ "$blocker" != "none" && -n "$blocker" ]]; then
+  echo "status=at_risk reason=blocked milestone=$milestone blocker=$blocker"
+  exit 1
+fi
+
+if [[ -x "$REVIEW_GAP_CHECK" ]]; then
+  if ! review_gap_output="$("$REVIEW_GAP_CHECK" 2>&1)"; then
+    echo "status=at_risk reason=qwen_review_gap milestone=$milestone detail=$review_gap_output"
+    exit 1
+  fi
+fi
+
+echo "status=on_track milestone=$milestone board_color=$board_color board_task=$board_task risk=${risk:-unknown}"

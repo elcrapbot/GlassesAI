@@ -1,0 +1,10 @@
+[Unit]
+Description=Run GlassesAI Daily Evaluation at 06:00
+
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+Unit=ai-daily-evaluate.service
+
+[Install]
+WantedBy=timers.target

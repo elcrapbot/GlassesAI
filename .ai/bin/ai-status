@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+CURRENT_STATE="$AI_DIR/CURRENT_STATE.md"
+HEARTBEAT="$AI_DIR/HEARTBEAT.md"
+WORK_LOG="$AI_DIR/WORK_LOG.md"
+EXECUTION_BOARD="$AI_DIR/EXECUTION_BOARD.md"
+WATCHDOG="$AI_DIR/WATCHDOG.md"
+BIG_BOARD="$AI_DIR/BIG_BOARD.md"
+MAGIC_HOUR="$AI_DIR/MAGIC_HOUR.md"
+DAILY_AGENT_LOG="$AI_DIR/DAILY_AGENT_LOG.md"
+PEER_REVIEW_LOG="$AI_DIR/PEER_REVIEW_LOG.md"
+SUPERVISOR_STATUS="$AI_DIR/SUPERVISOR_STATUS.md"
+
+print_section() {
+  local title="$1"
+  printf '\n== %s ==\n' "$title"
+}
+
+extract_value() {
+  local pattern="$1"
+  local file="$2"
+  grep -m1 "$pattern" "$file" 2>/dev/null | sed 's/^- [^:]*:[[:space:]]*//'
+}
+
+if [[ -f "$EXECUTION_BOARD" ]]; then
+  print_section "Execution Board"
+  sed -n '1,80p' "$EXECUTION_BOARD"
+fi
+
+if [[ -f "$WATCHDOG" ]]; then
+  print_section "Watchdog"
+  sed -n '1,60p' "$WATCHDOG"
+fi
+
+if [[ -f "$BIG_BOARD" ]]; then
+  print_section "Big Board"
+  sed -n '1,80p' "$BIG_BOARD"
+fi
+
+if [[ -f "$MAGIC_HOUR" ]]; then
+  print_section "Magic Hour"
+  sed -n '1,80p' "$MAGIC_HOUR"
+fi
+
+if [[ -f "$SUPERVISOR_STATUS" ]]; then
+  print_section "Supervisor"
+  sed -n '1,80p' "$SUPERVISOR_STATUS"
+fi
+
+if [[ -f "$CURRENT_STATE" ]]; then
+  print_section "Current State"
+  sed -n '1,80p' "$CURRENT_STATE"
+fi
+
+if [[ -f "$HEARTBEAT" ]]; then
+  print_section "Heartbeat"
+  sed -n '1,80p' "$HEARTBEAT"
+fi
+
+if [[ -f "$WORK_LOG" ]]; then
+  print_section "Recent Work Log"
+  tail -n 20 "$WORK_LOG"
+fi
+
+if [[ -f "$DAILY_AGENT_LOG" ]]; then
+  print_section "Daily Agent Log"
+  tail -n 24 "$DAILY_AGENT_LOG"
+fi
+
+if [[ -f "$PEER_REVIEW_LOG" ]]; then
+  print_section "Peer Review Log"
+  tail -n 24 "$PEER_REVIEW_LOG"
+fi
+
+if [[ -f "$HEARTBEAT" ]]; then
+  print_section "Schedule Health"
+  overall_status="$(extract_value '^- Overall status:' "$EXECUTION_BOARD")"
+  milestone="$(extract_value '^- Milestone:' "$HEARTBEAT")"
+  board_task="$(extract_value '^- Board task:' "$HEARTBEAT")"
+  board_color="$(extract_value '^- Board color:' "$HEARTBEAT")"
+  risk="$(extract_value '^- Risk:' "$HEARTBEAT")"
+  blocker="$(extract_value '^- Blocker:' "$HEARTBEAT")"
+  next_step="$(extract_value '^- Next step:' "$HEARTBEAT")"
+  printf 'overall=%s\n' "${overall_status:-unknown}"
+  printf 'milestone=%s\n' "${milestone:-unknown}"
+  printf 'board_task=%s\n' "${board_task:-unknown}"
+  printf 'board_color=%s\n' "${board_color:-unknown}"
+  printf 'risk=%s\n' "${risk:-unknown}"
+  printf 'blocker=%s\n' "${blocker:-unknown}"
+  printf 'next=%s\n' "${next_step:-unknown}"
+fi

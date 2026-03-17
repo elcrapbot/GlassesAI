@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+WORK_LOG="$AI_DIR/WORK_LOG.md"
+ACTOR="${AI_ACTOR:-unknown}"
+
+if [[ "${1:-}" == "--actor" ]]; then
+  if [[ $# -lt 3 ]]; then
+    echo "usage: ai-log [--actor name] message"
+    exit 2
+  fi
+  ACTOR="$2"
+  shift 2
+fi
+
+MESSAGE="${*:-}"
+if [[ -z "$MESSAGE" ]]; then
+  echo "usage: ai-log [--actor name] message"
+  echo "or set AI_ACTOR and run: ai-log message"
+  exit 2
+fi
+
+mkdir -p "$AI_DIR"
+if [[ ! -f "$WORK_LOG" ]]; then
+  printf '# Work Log\n\n' > "$WORK_LOG"
+fi
+
+STAMP="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+printf -- '- %s [%s] %s\n' "$STAMP" "$ACTOR" "$MESSAGE" >> "$WORK_LOG"
+echo "logged: $STAMP [$ACTOR] $MESSAGE"

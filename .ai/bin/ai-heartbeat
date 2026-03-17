@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+CURRENT_STATE="$AI_DIR/CURRENT_STATE.md"
+HEARTBEAT="$AI_DIR/HEARTBEAT.md"
+WORK_LOG="$AI_DIR/WORK_LOG.md"
+EXECUTION_BOARD="$AI_DIR/EXECUTION_BOARD.md"
+WATCHDOG="$AI_DIR/WATCHDOG.md"
+BIG_BOARD="$AI_DIR/BIG_BOARD.md"
+MAGIC_HOUR="$AI_DIR/MAGIC_HOUR.md"
+
+MODE="${1:-once}"
+INTERVAL_SECONDS="${AI_HEARTBEAT_INTERVAL:-900}"
+ACTOR="${AI_ACTOR:-unknown}"
+TASK="${AI_TASK:-unspecified}"
+NEXT_STEP="${AI_NEXT_STEP:-review CURRENT_STATE.md and continue}"
+MILESTONE="${AI_MILESTONE:-unassigned}"
+RISK="${AI_RISK:-unknown}"
+BLOCKER="${AI_BLOCKER:-none}"
+BOARD_TASK="${AI_BOARD_TASK:-unassigned}"
+BOARD_COLOR="${AI_BOARD_COLOR:-unassigned}"
+HEARTBEAT_SLA_MINUTES="${AI_HEARTBEAT_SLA_MINUTES:-15}"
+SESSION_NAME="${TMUX_SESSION_NAME:-${TMUX:-standalone}}"
+
+read_state_summary() {
+  if [[ -f "$CURRENT_STATE" ]]; then
+    awk '
+      /^## / { exit }
+      { print }
+    ' "$CURRENT_STATE"
+  else
+    echo "No CURRENT_STATE.md found."
+  fi
+}
+
+read_board_summary() {
+  if [[ -f "$EXECUTION_BOARD" ]]; then
+    awk '
+      /^## Current Focus/ { capture=1 }
+      capture { print }
+      /^## Schedule Health/ && capture { exit }
+    ' "$EXECUTION_BOARD"
+  else
+    echo "No EXECUTION_BOARD.md found."
+  fi
+}
+
+write_heartbeat() {
+  local stamp
+  stamp="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+
+  mkdir -p "$AI_DIR"
+  if [[ ! -f "$WORK_LOG" ]]; then
+    printf '# Work Log\n\n' > "$WORK_LOG"
+  fi
+
+  {
+    printf '# Heartbeat\n\n'
+    printf -- '- Last update: %s\n' "$stamp"
+    printf -- '- Actor: %s\n' "$ACTOR"
+    printf -- '- Session: %s\n' "$SESSION_NAME"
+    printf -- '- Milestone: %s\n' "$MILESTONE"
+    printf -- '- Board task: %s\n' "$BOARD_TASK"
+    printf -- '- Board color: %s\n' "$BOARD_COLOR"
+    printf -- '- Task: %s\n' "$TASK"
+    printf -- '- Risk: %s\n' "$RISK"
+    printf -- '- Blocker: %s\n' "$BLOCKER"
+    printf -- '- Next step: %s\n' "$NEXT_STEP"
+    printf -- '- Heartbeat SLA minutes: %s\n' "$HEARTBEAT_SLA_MINUTES"
+    printf '\n## Current State Snapshot\n\n'
+    read_state_summary
+    printf '\n## Execution Board Snapshot\n\n'
+    read_board_summary
+    if [[ -f "$BIG_BOARD" ]]; then
+      printf '\n## Big Board Reminder\n\n'
+      sed -n '1,40p' "$BIG_BOARD"
+    fi
+    if [[ -f "$MAGIC_HOUR" ]]; then
+      printf '\n## Magic Hour Reminder\n\n'
+      sed -n '1,40p' "$MAGIC_HOUR"
+    fi
+    if [[ -f "$WATCHDOG" ]]; then
+      printf '\n## Watchdog Reminder\n\n'
+      sed -n '1,40p' "$WATCHDOG"
+    fi
+    printf '\n## Rule\n\n'
+    printf -- '- Read `CURRENT_STATE.md` before starting work.\n'
+    printf -- '- Read `EXECUTION_BOARD.md` before choosing a task.\n'
+    printf -- '- Choose a `RED` or `YELLOW` task from `BIG_BOARD.md` for active work.\n'
+    printf -- '- Write `WORK_LOG.md` or `CURRENT_STATE.md` before context gets thin or the active task changes.\n'
+  } > "$HEARTBEAT"
+
+  printf -- '%s\n' "- $stamp [$ACTOR] milestone=$MILESTONE board_task=$BOARD_TASK board_color=$BOARD_COLOR risk=$RISK blocker=$BLOCKER task=$TASK next=$NEXT_STEP" >> "$WORK_LOG"
+  echo "heartbeat: $stamp [$ACTOR] $MILESTONE $BOARD_COLOR $BOARD_TASK"
+}
+
+case "$MODE" in
+  once)
+    write_heartbeat
+    ;;
+  watch)
+    while true; do
+      write_heartbeat
+      sleep "$INTERVAL_SECONDS"
+    done
+    ;;
+  *)
+    echo "usage: ai-heartbeat [once|watch]"
+    exit 2
+    ;;
+esac

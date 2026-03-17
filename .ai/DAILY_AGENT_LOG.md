@@ -1,0 +1,42 @@
+# Daily Agent Log
+
+- 2026-03-16 19:45:00 EDT [system]
+  - actor: system
+  - workstream: logging bootstrap
+  - start_color: YELLOW
+  - end_color: YELLOW
+  - what_changed: Seeded daily per-agent work log for cross-session memory.
+  - files: none
+  - tests: none
+- 2026-03-16 19:45:18 EDT [codex]
+  - actor: codex
+  - workstream: Shared state / heartbeat / watchdog
+  - start_color: RED
+  - end_color: GREEN
+  - what_changed: Built ai-status, ai-heartbeat, ai-watchdog, execution board, and shared markdown coordination flow.
+  - files: .ai/bin/ai-status, .ai/bin/ai-heartbeat, .ai/bin/ai-watchdog, .ai/EXECUTION_BOARD.md, .ai/WATCHDOG.md
+  - tests: ai-watchdog returned on_track; ai-status rendered board and heartbeat
+- 2026-03-16 19:55:30 EDT [codex]
+  - actor: codex
+  - workstream: Test photo retailer pricing and Saturday buy formula
+  - start_color: RED
+  - end_color: RED
+  - what_changed: Ran scanner-api on Test Photos/IMG_3810.jpg. The scanner found 3 crops but produced no OCR text, no barcode hits, no retailer candidates, and no populated prices, so the Saturday buy formula could not run.
+  - files: scanner-api/scan_file.py, Test Photos/IMG_3810.jpg
+  - tests: cd scanner-api && .venv/bin/python scan_file.py "../Test Photos/IMG_3810.jpg"
+- 2026-03-16 22:01:08 EDT [codex]
+  - actor: codex
+  - workstream: Full repo review after Qwen audit
+  - start_color: RED
+  - end_color: YELLOW
+  - what_changed: Ran a fresh full-repo Qwen review, accepted the scanner-side findings, fixed crop dedupe by box instead of shape, hardened decision access, and stopped GTIN-14 truncation in barcode normalization.
+  - files: .ai/reviews/qwen_review_20260316_215526.md, scanner-api/detector.py, scanner-api/decision.py, scanner-api/barcode.py, .ai/LAST_REVIEW_SUMMARY.md
+  - tests: python3 -m py_compile scanner-api/{detector,decision,barcode}.py; scanner-api/.venv/bin/python scanner-api/smoke_test.py; scanner-api/.venv/bin/python scanner-api/scan_file.py "Test Photos/IMG_3810.jpg"
+- 2026-03-16 22:07:14 EDT [codex]
+  - actor: codex
+  - workstream: Crop deduplication fix (M2)
+  - start_color: RED
+  - end_color: YELLOW
+  - what_changed: Improved detector crop deduplication by box instead of shape and added focused unittest coverage proving same-sized quadrants are preserved.
+  - files: scanner-api/detector.py, scanner-api/tests/test_detector.py
+  - tests: python3 -m py_compile scanner-api/detector.py; PYTHONPATH=scanner-api scanner-api/.venv/bin/python -m unittest tests.test_detector; scanner-api/.venv/bin/python scanner-api/smoke_test.py; scanner-api/.venv/bin/python scanner-api/scan_file.py "Test Photos/IMG_3810.jpg"

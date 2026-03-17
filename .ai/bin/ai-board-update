@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+STATE_FILE="$AI_DIR/BIG_BOARD_STATE.tsv"
+CHANGE_LOG="$AI_DIR/BOARD_CHANGE_LOG.md"
+RENDER="$AI_DIR/bin/ai-board-render"
+
+WORKSTREAM="${AI_WORKSTREAM:-}"
+COLUMN="${AI_COLUMN:-}"
+NEW_STATUS="${AI_NEW_STATUS:-}"
+ACTOR="${AI_ACTOR:-unknown}"
+REVIEWER="${AI_REVIEWER:-}"
+REASON="${AI_REASON:-}"
+MAGIC_HOUR="${AI_MAGIC_HOUR:-0}"
+
+if [[ -z "$WORKSTREAM" || -z "$COLUMN" || -z "$NEW_STATUS" || -z "$REASON" ]]; then
+  echo "usage via env: AI_WORKSTREAM AI_COLUMN AI_NEW_STATUS AI_REASON [AI_ACTOR] [AI_REVIEWER] [AI_MAGIC_HOUR=1]"
+  exit 2
+fi
+
+case "$COLUMN" in
+  "System Status"|"Codex"|"Gemini"|"Qwen") ;;
+  *)
+    echo "invalid column: $COLUMN"
+    exit 2
+    ;;
+esac
+
+case "$NEW_STATUS" in
+  RED|YELLOW|GREEN) ;;
+  *)
+    echo "invalid status: $NEW_STATUS"
+    exit 2
+    ;;
+esac
+
+status_rank() {
+  case "$1" in
+    RED) echo 1 ;;
+    YELLOW) echo 2 ;;
+    GREEN) echo 3 ;;
+    *) echo 0 ;;
+  esac
+}
+
+tmp_file="$(mktemp)"
+old_status="$(awk -F '\t' -v workstream="$WORKSTREAM" -v column="$COLUMN" '
+  NR==1 {
+    for (i = 1; i <= NF; i++) {
+      if ($i == column) col = i
+    }
+    next
+  }
+  $1 == workstream && col {
+    print $col
+    exit
+  }
+' "$STATE_FILE")"
+
+if [[ -z "$old_status" ]]; then
+  rm -f "$tmp_file"
+  echo "unknown workstream: $WORKSTREAM"
+  exit 1
+fi
+
+old_rank="$(status_rank "$old_status")"
+new_rank="$(status_rank "$NEW_STATUS")"
+
+if (( new_rank > old_rank )); then
+  if [[ "$MAGIC_HOUR" != "1" ]]; then
+    rm -f "$tmp_file"
+    echo "upgrade denied: only allowed during magic hour"
+    exit 1
+  fi
+  if [[ -z "$REVIEWER" || "$REVIEWER" == "$ACTOR" ]]; then
+    rm -f "$tmp_file"
+    echo "upgrade denied: requires a different reviewer model"
+    exit 1
+  fi
+fi
+
+awk -F '\t' -v OFS='\t' -v workstream="$WORKSTREAM" -v column="$COLUMN" -v new_status="$NEW_STATUS" '
+  NR==1 {
+    for (i = 1; i <= NF; i++) {
+      if ($i == column) col = i
+    }
+    print
+    next
+  }
+  $1 == workstream && col {
+    $col = new_status
+  }
+  print
+' "$STATE_FILE" > "$tmp_file"
+mv "$tmp_file" "$STATE_FILE"
+
+if [[ ! -f "$CHANGE_LOG" ]]; then
+  printf '# Board Change Log\n\n' > "$CHANGE_LOG"
+fi
+
+stamp="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+printf -- '- %s [%s] %s %s: %s -> %s. reason=%s' "$stamp" "$ACTOR" "$WORKSTREAM" "$COLUMN" "$old_status" "$NEW_STATUS" "$REASON" >> "$CHANGE_LOG"
+if [[ -n "$REVIEWER" ]]; then
+  printf ' reviewer=%s' "$REVIEWER" >> "$CHANGE_LOG"
+fi
+if [[ "$MAGIC_HOUR" == "1" ]]; then
+  printf ' magic_hour=1' >> "$CHANGE_LOG"
+fi
+printf '\n' >> "$CHANGE_LOG"
+
+"$RENDER"
+echo "updated: $WORKSTREAM / $COLUMN / $old_status -> $NEW_STATUS"

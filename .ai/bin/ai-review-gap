@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+DAILY_AGENT_LOG="$AI_DIR/DAILY_AGENT_LOG.md"
+PEER_REVIEW_LOG="$AI_DIR/PEER_REVIEW_LOG.md"
+
+timestamp_to_epoch() {
+  local raw="$1"
+  if [[ -z "$raw" ]]; then
+    echo 0
+    return
+  fi
+  date -d "$raw" +%s 2>/dev/null || echo 0
+}
+
+latest_actor_stamp() {
+  local actor="$1"
+  awk -v actor="$actor" '
+    $0 ~ /^- / && $0 ~ "\\[" actor "\\]" {
+      line=$0
+      sub(/^- /, "", line)
+      sub(/ \[[^][]+\]$/, "", line)
+      stamp=line
+    }
+    END { if (stamp) print stamp }
+  ' "$DAILY_AGENT_LOG" 2>/dev/null
+}
+
+latest_qwen_review_about_codex() {
+  awk '
+    $0 ~ /^- / {
+      line=$0
+      sub(/^- /, "", line)
+      sub(/ \[[^][]+\]$/, "", line)
+      current_stamp=line
+      current_reviewer=""
+      current_subject=""
+    }
+    /reviewer: qwen/ { current_reviewer="qwen" }
+    /subject: codex/ { current_subject="codex" }
+    current_reviewer=="qwen" && current_subject=="codex" { stamp=current_stamp }
+    END { if (stamp) print stamp }
+  ' "$PEER_REVIEW_LOG" 2>/dev/null
+}
+
+codex_stamp="$(latest_actor_stamp codex)"
+qwen_stamp="$(latest_qwen_review_about_codex)"
+codex_epoch="$(timestamp_to_epoch "$codex_stamp")"
+qwen_epoch="$(timestamp_to_epoch "$qwen_stamp")"
+
+if (( codex_epoch == 0 )); then
+  echo "status=ok reason=no_codex_work_note"
+  exit 0
+fi
+
+if (( qwen_epoch == 0 )); then
+  echo "status=gap reason=missing_qwen_review codex_stamp=$codex_stamp"
+  exit 1
+fi
+
+if (( qwen_epoch < codex_epoch )); then
+  echo "status=gap reason=stale_qwen_review codex_stamp=$codex_stamp qwen_stamp=$qwen_stamp"
+  exit 1
+fi
+
+echo "status=ok codex_stamp=$codex_stamp qwen_stamp=$qwen_stamp"

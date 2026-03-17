@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+if ! command -v tmux >/dev/null 2>&1; then
+  echo "tmux is missing. Suggested install: apt install tmux"
+  exit 1
+fi
+
+start_session() {
+  local name="$1"
+  if tmux has-session -t "$name" 2>/dev/null; then
+    echo "exists: $name"
+  else
+    tmux new-session -d -s "$name" -c "$REPO_ROOT"
+    echo "created: $name"
+  fi
+}
+
+start_session codex
+start_session gemini
+start_session qwen
+start_session ops

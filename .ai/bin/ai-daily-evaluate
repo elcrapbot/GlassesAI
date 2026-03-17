@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+WORK_LOG="$AI_DIR/WORK_LOG.md"
+DAILY_AGENT_LOG="$AI_DIR/DAILY_AGENT_LOG.md"
+PEER_REVIEW_LOG="$AI_DIR/PEER_REVIEW_LOG.md"
+SUPERVISOR_STATUS="$AI_DIR/SUPERVISOR_STATUS.md"
+DAILY_EVALUATION="$AI_DIR/DAILY_EVALUATION.md"
+
+since_epoch="$(date -d '24 hours ago' +%s)"
+
+count_recent_lines() {
+  local file="$1"
+  local needle="$2"
+  python3 - "$file" "$needle" "$since_epoch" <<'PY'
+import sys
+from datetime import datetime
+
+path, needle, since_epoch = sys.argv[1], sys.argv[2], int(sys.argv[3])
+count = 0
+try:
+    with open(path, 'r', encoding='utf-8') as fh:
+        for line in fh:
+            if not line.startswith("- "):
+                continue
+            if needle not in line:
+                continue
+            stamp = line[2:].split(" [", 1)[0].strip()
+            try:
+                dt = datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S %Z")
+                epoch = int(dt.timestamp())
+            except Exception:
+                continue
+            if epoch >= since_epoch:
+                count += 1
+except FileNotFoundError:
+    pass
+print(count)
+PY
+}
+
+actor_work_count() {
+  local actor="$1"
+  python3 - "$DAILY_AGENT_LOG" "$actor" "$since_epoch" <<'PY'
+import sys
+from datetime import datetime
+
+path, actor, since_epoch = sys.argv[1], sys.argv[2], int(sys.argv[3])
+count = 0
+current_stamp = None
+recent = False
+try:
+    with open(path, 'r', encoding='utf-8') as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            if line.startswith("- "):
+                stamp = line[2:].split(" [", 1)[0].strip()
+                try:
+                    dt = datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S %Z")
+                    recent = int(dt.timestamp()) >= since_epoch
+                except Exception:
+                    recent = False
+            elif recent and f"actor: {actor}" in line:
+                count += 1
+except FileNotFoundError:
+    pass
+print(count)
+PY
+}
+
+review_count() {
+  local reviewer="$1"
+  python3 - "$PEER_REVIEW_LOG" "$reviewer" "$since_epoch" <<'PY'
+import sys
+from datetime import datetime
+
+path, reviewer, since_epoch = sys.argv[1], sys.argv[2], int(sys.argv[3])
+count = 0
+recent = False
+try:
+    with open(path, 'r', encoding='utf-8') as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            if line.startswith("- "):
+                stamp = line[2:].split(" [", 1)[0].strip()
+                try:
+                    dt = datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S %Z")
+                    recent = int(dt.timestamp()) >= since_epoch
+                except Exception:
+                    recent = False
+            elif recent and f"reviewer: {reviewer}" in line:
+                count += 1
+except FileNotFoundError:
+    pass
+print(count)
+PY
+}
+
+policy_for_actor() {
+  local actor="$1"
+  local work_count="$2"
+  local review_count_value="$3"
+
+  if [[ "$actor" == "codex" ]]; then
+    if (( work_count == 0 )); then
+      echo "tighten"
+    else
+      echo "maintain"
+    fi
+    return
+  fi
+
+  if (( work_count == 0 && review_count_value == 0 )); then
+    echo "tighten"
+  else
+    echo "maintain"
+  fi
+}
+
+explain_policy() {
+  local actor="$1"
+  local policy="$2"
+  local work_count="$3"
+  local review_count_value="$4"
+
+  if [[ "$policy" == "tighten" ]]; then
+    if [[ "$actor" == "codex" ]]; then
+      printf 'Low visible progress in the last 24 hours; tighten supervisory pressure and require sharper proof of movement.'
+    else
+      printf 'Insufficient visible work or review evidence in the last 24 hours; tighten trailing-review pressure.'
+    fi
+  else
+    printf 'Recent evidence is present; keep current pressure level unless the board or watchdog worsens.'
+  fi
+}
+
+codex_work="$(actor_work_count codex)"
+gemini_work="$(actor_work_count gemini)"
+qwen_work="$(actor_work_count qwen)"
+gemini_reviews="$(review_count gemini)"
+qwen_reviews="$(review_count qwen)"
+supervisor_mentions="$(count_recent_lines "$WORK_LOG" "[supervisor]")"
+
+codex_policy="$(policy_for_actor codex "$codex_work" 0)"
+gemini_policy="$(policy_for_actor gemini "$gemini_work" "$gemini_reviews")"
+qwen_policy="$(policy_for_actor qwen "$qwen_work" "$qwen_reviews")"
+
+{
+  printf '# Daily Evaluation\n\n'
+  printf -- '- Generated: %s\n' "$(date '+%Y-%m-%d %H:%M:%S %Z')"
+  printf -- '- Window: last 24 hours\n'
+  printf -- '- Purpose: assess progress seriously and decide whether to tighten or maintain pressure on each AI\n\n'
+  printf '## Signals\n\n'
+  printf -- '- Codex work notes: %s\n' "$codex_work"
+  printf -- '- Gemini work notes: %s\n' "$gemini_work"
+  printf -- '- Gemini peer reviews: %s\n' "$gemini_reviews"
+  printf -- '- Qwen work notes: %s\n' "$qwen_work"
+  printf -- '- Qwen peer reviews: %s\n' "$qwen_reviews"
+  printf -- '- Supervisor interventions: %s\n' "$supervisor_mentions"
+  if [[ -f "$SUPERVISOR_STATUS" ]]; then
+    printf -- '- Current supervisor snapshot:\n'
+    sed 's/^/  /' "$SUPERVISOR_STATUS"
+  fi
+  printf '\n## Pressure Decisions\n\n'
+  printf -- '- Codex: %s\n' "$codex_policy"
+  printf '  %s\n' "$(explain_policy codex "$codex_policy" "$codex_work" 0)"
+  printf -- '- Gemini: %s\n' "$gemini_policy"
+  printf '  %s\n' "$(explain_policy gemini "$gemini_policy" "$gemini_work" "$gemini_reviews")"
+  printf -- '- Qwen: %s\n' "$qwen_policy"
+  printf '  %s\n' "$(explain_policy qwen "$qwen_policy" "$qwen_work" "$qwen_reviews")"
+  printf '\n## Supervisor Action\n\n'
+  printf -- '- If any actor is marked `tighten`, the supervisor should increase nudging, insist on work notes, and escalate missing reviews.\n'
+  printf -- '- If all actors are `maintain`, keep the current cadence and only tighten when watchdog or board risk increases.\n'
+} > "$DAILY_EVALUATION"
+
+if [[ ! -f "$WORK_LOG" ]]; then
+  printf '# Work Log\n\n' > "$WORK_LOG"
+fi
+printf -- '- %s [supervisor] daily 06:00 evaluation generated; codex=%s gemini=%s qwen=%s\n' "$(date '+%Y-%m-%d %H:%M:%S %Z')" "$codex_policy" "$gemini_policy" "$qwen_policy" >> "$WORK_LOG"
+
+echo "daily evaluation written to $DAILY_EVALUATION"

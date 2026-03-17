@@ -1,0 +1,37 @@
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+exclude = [
+  ".git",
+  ".venv",
+  "__pycache__",
+  "artifacts",
+  "captures",
+  "debug-crops",
+]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+]
+
+[tool.mypy]
+python_version = "3.13"
+warn_unused_configs = true
+check_untyped_defs = true
+exclude = [
+  "^artifacts/",
+  "^captures/",
+]
+
+[[tool.mypy.overrides]]
+module = [
+  "cv2",
+  "pyzbar",
+  "zxingcpp",
+  "easyocr",
+  "bleak",
+]
+ignore_missing_imports = true

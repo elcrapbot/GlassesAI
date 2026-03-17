@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+CURRENT_STATE="$AI_DIR/CURRENT_STATE.md"
+HEARTBEAT="$AI_DIR/HEARTBEAT.md"
+SUPERVISOR_STATUS="$AI_DIR/SUPERVISOR_STATUS.md"
+WORK_LOG="$AI_DIR/WORK_LOG.md"
+BIG_BOARD="$AI_DIR/BIG_BOARD.md"
+DAILY_AGENT_LOG="$AI_DIR/DAILY_AGENT_LOG.md"
+PEER_REVIEW_LOG="$AI_DIR/PEER_REVIEW_LOG.md"
+
+extract_value() {
+  local pattern="$1"
+  local file="$2"
+  grep -m1 "$pattern" "$file" 2>/dev/null | sed 's/^- [^:]*:[[:space:]]*//'
+}
+
+print_header() {
+  printf 'GlassesAI Dashboard\n'
+  printf 'repo=%s\n' "$REPO_ROOT"
+  printf 'time=%s\n\n' "$(date '+%Y-%m-%d %H:%M:%S %Z')"
+}
+
+print_supervisor() {
+  local last_run next_task next_color
+  last_run="$(extract_value '^- Last run:' "$SUPERVISOR_STATUS")"
+  next_task="$(extract_value '^- Next task:' "$SUPERVISOR_STATUS")"
+  next_color="$(extract_value '^- Next task color:' "$SUPERVISOR_STATUS")"
+  printf '[supervisor]\n'
+  printf 'last_run=%s\n' "${last_run:-unknown}"
+  printf 'next_task=%s\n' "${next_task:-unknown}"
+  printf 'next_color=%s\n\n' "${next_color:-unknown}"
+}
+
+print_heartbeat() {
+  local actor milestone board_task board_color risk blocker next_step
+  actor="$(extract_value '^- Actor:' "$HEARTBEAT")"
+  milestone="$(extract_value '^- Milestone:' "$HEARTBEAT")"
+  board_task="$(extract_value '^- Board task:' "$HEARTBEAT")"
+  board_color="$(extract_value '^- Board color:' "$HEARTBEAT")"
+  risk="$(extract_value '^- Risk:' "$HEARTBEAT")"
+  blocker="$(extract_value '^- Blocker:' "$HEARTBEAT")"
+  next_step="$(extract_value '^- Next step:' "$HEARTBEAT")"
+  printf '[heartbeat]\n'
+  printf 'actor=%s\n' "${actor:-unknown}"
+  printf 'milestone=%s\n' "${milestone:-unknown}"
+  printf 'board_task=%s\n' "${board_task:-unknown}"
+  printf 'board_color=%s\n' "${board_color:-unknown}"
+  printf 'risk=%s\n' "${risk:-unknown}"
+  printf 'blocker=%s\n' "${blocker:-unknown}"
+  printf 'next=%s\n\n' "${next_step:-unknown}"
+}
+
+print_current_state() {
+  printf '[current]\n'
+  awk '
+    /^## / { exit }
+    NF { print }
+  ' "$CURRENT_STATE" | sed -n '1,8p'
+  printf '\n'
+}
+
+print_board_focus() {
+  printf '[board]\n'
+  awk '
+    /^\| Workstream / { capture=1; next }
+    capture && /^\| ---/ { next }
+    capture && /^\|/ {
+      print
+      count++
+      if (count == 5) exit
+    }
+  ' "$BIG_BOARD" | sed 's/^| //; s/ |$//'
+  printf '\n'
+}
+
+print_recent_logs() {
+  printf '[recent work]\n'
+  tail -n 5 "$WORK_LOG" 2>/dev/null || true
+  printf '\n[recent agent notes]\n'
+  tail -n 8 "$DAILY_AGENT_LOG" 2>/dev/null || true
+  printf '\n[recent peer review]\n'
+  tail -n 8 "$PEER_REVIEW_LOG" 2>/dev/null || true
+}
+
+print_header
+[[ -f "$SUPERVISOR_STATUS" ]] && print_supervisor
+[[ -f "$HEARTBEAT" ]] && print_heartbeat
+[[ -f "$CURRENT_STATE" ]] && print_current_state
+[[ -f "$BIG_BOARD" ]] && print_board_focus
+print_recent_logs
