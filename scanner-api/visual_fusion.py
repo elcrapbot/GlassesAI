@@ -42,7 +42,9 @@ def compute_visual_support(
         support_score = min(support_score, 0.89)
 
     support_score = round(min(max(support_score, 0.0), 1.0), 3)
-    if not agreement_tokens:
+    if not agreement_tokens and support_score >= 0.75:
+        visual_status = "CANDIDATE"
+    elif not agreement_tokens:
         visual_status = "CATEGORY_ONLY"
     elif support_score >= 0.95:
         visual_status = "STRONG_CANDIDATE"

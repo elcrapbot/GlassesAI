@@ -9,7 +9,13 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from visual_lookup import encode_image_to_base64, run_visual_lookup, search_bing_visual, search_google_lens
+from visual_lookup import (
+    _VisualLookupError,
+    encode_image_to_base64,
+    run_visual_lookup,
+    search_bing_visual,
+    search_google_lens,
+)
 
 
 class VisualLookupTests(unittest.TestCase):
@@ -47,6 +53,16 @@ class VisualLookupTests(unittest.TestCase):
             with patch.dict(os.environ, {}, clear=True):
                 result = run_visual_lookup(handle.name)
         self.assertIn(result["source"], {"google_lens", "bing_visual"})
+        self.assertEqual(result["matches"], [])
+
+    def test_google_lens_timeout_is_safe(self) -> None:
+        with tempfile.NamedTemporaryFile(suffix=".jpg") as handle:
+            handle.write(b"fixture")
+            handle.flush()
+            with patch.dict(os.environ, {"SERPAPI_KEY": "fixture"}, clear=True):
+                with patch("visual_lookup._request_json", side_effect=_VisualLookupError("timeout")):
+                    result = search_google_lens(handle.name)
+        self.assertEqual(result["reason"], "timeout")
         self.assertEqual(result["matches"], [])
 
 

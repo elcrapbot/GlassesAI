@@ -28,7 +28,7 @@ class VisualFusionTests(unittest.TestCase):
         self.assertGreaterEqual(float(result["support_score"]), 0.95)
         self.assertEqual(result["agreement_tokens"], ["acme", "soup", "tomato"])
 
-    def test_visual_only_match_is_category_only(self) -> None:
+    def test_visual_only_match_is_candidate_only(self) -> None:
         result = compute_visual_support(
             {
                 "top_match": "Acme Tomato Soup",
@@ -39,7 +39,7 @@ class VisualFusionTests(unittest.TestCase):
             0,
         )
 
-        self.assertEqual(result["visual_status"], "CATEGORY_ONLY")
+        self.assertEqual(result["visual_status"], "CANDIDATE")
         self.assertEqual(result["agreement_tokens"], [])
 
 
