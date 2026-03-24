@@ -4,6 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 STATE_FILE="$REPO_ROOT/.ai/BIG_BOARD_STATE.tsv"
+TASK_STATUS="$REPO_ROOT/.ai/bin/ai-task-status"
 
 candidate="$(awk -F '\t' '
   NR == 1 { next }
@@ -18,3 +19,6 @@ fi
 workstream="${candidate%%$'\t'*}"
 color="${candidate##*$'\t'}"
 printf 'next_task=%s\nstatus=%s\n' "$workstream" "$color"
+if [[ -x "$TASK_STATUS" ]]; then
+  AI_WORKSTREAM="$workstream" "$TASK_STATUS" 2>/dev/null || true
+fi

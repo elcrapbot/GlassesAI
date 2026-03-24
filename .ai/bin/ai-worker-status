@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+HEARTBEAT_DIR="$AI_DIR/heartbeats"
+SESSIONS=(codex gemini qwen ops)
+
+IDLE_THRESHOLD_SECONDS="${AI_HEARTBEAT_IDLE_THRESHOLD_SECONDS:-1200}"
+STUCK_THRESHOLD_SECONDS="${AI_WORKER_STUCK_THRESHOLD_SECONDS:-3600}"
+RESTART_THRESHOLD_SECONDS="${AI_WORKER_RESTART_THRESHOLD_SECONDS:-7200}"
+now_epoch="$(date +%s)"
+
+timestamp_to_epoch() {
+  local raw="$1"
+  if [[ -z "$raw" ]]; then
+    echo 0
+    return
+  fi
+  date -d "$raw" +%s 2>/dev/null || echo 0
+}
+
+extract_value() {
+  local pattern="$1"
+  local file="$2"
+  grep -m1 "$pattern" "$file" 2>/dev/null | sed 's/^- [^:]*:[[:space:]]*//'
+}
+
+is_shell_command() {
+  case "$1" in
+    bash|sh|zsh|fish) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+is_interactive_agent_command() {
+  case "$1" in
+    node) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+if ! command -v tmux >/dev/null 2>&1; then
+  printf 'tmux_access=missing\n'
+  exit 0
+fi
+
+if ! tmux list-sessions >/dev/null 2>&1; then
+  printf 'tmux_access=denied\n'
+  exit 0
+fi
+
+printf 'tmux_access=ok\n'
+
+fresh_worker_count=0
+dead_worker_count=0
+idle_worker_count=0
+stuck_worker_count=0
+missing_heartbeat_count=0
+stale_heartbeat_count=0
+
+for session_name in "${SESSIONS[@]}"; do
+  heartbeat_file="$HEARTBEAT_DIR/$session_name.md"
+  session_exists=0
+  attached=0
+  pane_dead=1
+  current_command="missing"
+  activity_epoch=0
+  activity_age=-1
+  heartbeat_state="missing"
+  heartbeat_age=-1
+  worker_state="dead"
+  recovery_action="restart_session"
+
+  if tmux has-session -t "$session_name" 2>/dev/null; then
+    session_exists=1
+    attached="$(tmux display-message -p -t "$session_name" '#{session_attached}' 2>/dev/null || echo 0)"
+    pane_dead="$(tmux display-message -p -t "$session_name:0.0" '#{pane_dead}' 2>/dev/null || echo 1)"
+    current_command="$(tmux display-message -p -t "$session_name:0.0" '#{pane_current_command}' 2>/dev/null || echo unknown)"
+    activity_epoch="$(tmux display-message -p -t "$session_name" '#{session_activity}' 2>/dev/null || echo 0)"
+    if [[ "$activity_epoch" =~ ^[0-9]+$ ]] && (( activity_epoch > 0 )); then
+      activity_age=$(( now_epoch - activity_epoch ))
+    fi
+  fi
+
+  if [[ -f "$heartbeat_file" ]]; then
+    heartbeat_stamp="$(extract_value '^- Last update:' "$heartbeat_file")"
+    heartbeat_epoch="$(timestamp_to_epoch "$heartbeat_stamp")"
+    if (( heartbeat_epoch > 0 )); then
+      heartbeat_age=$(( now_epoch - heartbeat_epoch ))
+      if (( heartbeat_age <= IDLE_THRESHOLD_SECONDS )); then
+        heartbeat_state="fresh"
+        fresh_worker_count=$(( fresh_worker_count + 1 ))
+      else
+        heartbeat_state="stale"
+        stale_heartbeat_count=$(( stale_heartbeat_count + 1 ))
+      fi
+    fi
+  else
+    missing_heartbeat_count=$(( missing_heartbeat_count + 1 ))
+  fi
+
+  if (( session_exists == 0 )) || [[ "$pane_dead" == "1" ]]; then
+    worker_state="dead"
+    recovery_action="restart_session"
+    dead_worker_count=$(( dead_worker_count + 1 ))
+  elif is_shell_command "$current_command"; then
+    worker_state="idle"
+    idle_worker_count=$(( idle_worker_count + 1 ))
+    if [[ "$heartbeat_state" == "fresh" ]]; then
+      recovery_action="none"
+    else
+      recovery_action="restart_heartbeat"
+    fi
+  elif is_interactive_agent_command "$current_command" && [[ "$heartbeat_state" == "fresh" ]]; then
+    worker_state="idle"
+    idle_worker_count=$(( idle_worker_count + 1 ))
+    recovery_action="none"
+  else
+    if [[ "$heartbeat_state" == "fresh" ]]; then
+      worker_state="active"
+      recovery_action="none"
+    elif (( activity_age >= 0 && activity_age > STUCK_THRESHOLD_SECONDS )); then
+      worker_state="stuck"
+      if [[ "$attached" == "0" ]] && (( activity_age > RESTART_THRESHOLD_SECONDS )); then
+        recovery_action="restart_session"
+      else
+        recovery_action="restart_heartbeat"
+      fi
+      stuck_worker_count=$(( stuck_worker_count + 1 ))
+    else
+      worker_state="active"
+      if [[ "$heartbeat_state" == "fresh" ]]; then
+        recovery_action="none"
+      else
+        recovery_action="restart_heartbeat"
+      fi
+    fi
+  fi
+
+  printf 'worker=%s session_exists=%s attached=%s pane_dead=%s cmd=%s activity_age_seconds=%s heartbeat=%s heartbeat_age_seconds=%s worker_state=%s recovery=%s\n' \
+    "$session_name" \
+    "$session_exists" \
+    "$attached" \
+    "$pane_dead" \
+    "$current_command" \
+    "$activity_age" \
+    "$heartbeat_state" \
+    "$heartbeat_age" \
+    "$worker_state" \
+    "$recovery_action"
+done
+
+overall_state="healthy"
+if (( dead_worker_count > 0 )); then
+  overall_state="dead_workers"
+elif (( stuck_worker_count > 0 )); then
+  overall_state="stuck_workers"
+elif (( fresh_worker_count == 0 )); then
+  overall_state="no_fresh_heartbeat"
+elif (( idle_worker_count > 0 )); then
+  overall_state="idle_workers"
+fi
+
+printf 'summary_overall=%s\n' "$overall_state"
+printf 'summary_fresh_workers=%s\n' "$fresh_worker_count"
+printf 'summary_dead_workers=%s\n' "$dead_worker_count"
+printf 'summary_idle_workers=%s\n' "$idle_worker_count"
+printf 'summary_stuck_workers=%s\n' "$stuck_worker_count"
+printf 'summary_missing_heartbeats=%s\n' "$missing_heartbeat_count"
+printf 'summary_stale_heartbeats=%s\n' "$stale_heartbeat_count"

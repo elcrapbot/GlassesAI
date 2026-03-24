@@ -1,0 +1,356 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AI_DIR="$REPO_ROOT/.ai"
+HEARTBEAT="$AI_DIR/HEARTBEAT.md"
+BIG_BOARD="$AI_DIR/BIG_BOARD.md"
+SUPERVISOR_STATUS="$AI_DIR/SUPERVISOR_STATUS.md"
+NEXT_TASK_RUNNER="$AI_DIR/bin/ai-next-task"
+REVIEW_GAP_CHECK="$AI_DIR/bin/ai-review-gap"
+WORKER_STATUS_RUNNER="$AI_DIR/bin/ai-worker-status"
+RECOVERY_STATUS="$AI_DIR/RECOVERY_STATUS.md"
+TASK_STATUS_RUNNER="$AI_DIR/bin/ai-task-status"
+
+IDLE_THRESHOLD_SECONDS="${AI_HEARTBEAT_IDLE_THRESHOLD_SECONDS:-1200}"
+now_epoch="$(date +%s)"
+
+extract_value() {
+  local pattern="$1"
+  local file="$2"
+  grep -m1 "$pattern" "$file" 2>/dev/null | sed 's/^- [^:]*:[[:space:]]*//'
+}
+
+timestamp_to_epoch() {
+  local raw="$1"
+  if [[ -z "$raw" ]]; then
+    echo 0
+    return
+  fi
+  date -d "$raw" +%s 2>/dev/null || echo 0
+}
+
+heartbeat_stamp=""
+heartbeat_actor=""
+heartbeat_task=""
+heartbeat_color=""
+heartbeat_epoch=0
+heartbeat_age_seconds=-1
+heartbeat_status="missing"
+
+worker_liveness_status="unknown"
+worker_liveness_reason="worker_status_unavailable"
+worker_summary=""
+fresh_worker_count=0
+dead_worker_count=0
+idle_worker_count=0
+stuck_worker_count=0
+missing_heartbeat_count=0
+stale_heartbeat_count=0
+assigned_worker_state="unknown"
+assigned_worker_cmd="unknown"
+task_record_status="missing"
+task_definition_of_done=""
+task_next_action=""
+task_expected_artifact=""
+task_validation_rule=""
+task_blocker="none"
+task_stage_reached="none"
+task_missing_signals="none"
+task_recommended_next_action="none"
+task_assigned_worker="none"
+task_latest_artifact="none"
+task_latest_validation_result="pending"
+task_latest_validation_artifact="none"
+task_latest_review_artifact="none"
+task_latest_review_result="pending"
+task_progress_state="unknown"
+task_last_update=""
+
+load_task_detail() {
+  local key="$1"
+  printf '%s\n' "$task_output" | awk -F= -v key="$key" '$1 == key { print substr($0, index($0, "=") + 1); exit }'
+}
+
+if [[ -x "$WORKER_STATUS_RUNNER" ]]; then
+  worker_output="$("$WORKER_STATUS_RUNNER" 2>/dev/null || true)"
+  worker_tmux_access="$(printf '%s\n' "$worker_output" | awk -F= '/^tmux_access=/{print $2; exit}')"
+  worker_summary="$(printf '%s\n' "$worker_output" | awk '/^worker=/{print}')"
+  worker_liveness_status="$(printf '%s\n' "$worker_output" | awk -F= '/^summary_overall=/{print $2; exit}')"
+  fresh_worker_count="$(printf '%s\n' "$worker_output" | awk -F= '/^summary_fresh_workers=/{print $2; exit}')"
+  dead_worker_count="$(printf '%s\n' "$worker_output" | awk -F= '/^summary_dead_workers=/{print $2; exit}')"
+  idle_worker_count="$(printf '%s\n' "$worker_output" | awk -F= '/^summary_idle_workers=/{print $2; exit}')"
+  stuck_worker_count="$(printf '%s\n' "$worker_output" | awk -F= '/^summary_stuck_workers=/{print $2; exit}')"
+  missing_heartbeat_count="$(printf '%s\n' "$worker_output" | awk -F= '/^summary_missing_heartbeats=/{print $2; exit}')"
+  stale_heartbeat_count="$(printf '%s\n' "$worker_output" | awk -F= '/^summary_stale_heartbeats=/{print $2; exit}')"
+
+  case "$worker_liveness_status" in
+    healthy) worker_liveness_reason="all managed workers have fresh sidecar heartbeats" ;;
+    dead_workers) worker_liveness_reason="one or more managed tmux sessions are missing or dead" ;;
+    stuck_workers) worker_liveness_reason="one or more managed workers are stuck in a long-running command" ;;
+    no_fresh_heartbeat) worker_liveness_reason="managed sessions exist but no sidecar heartbeat is fresh" ;;
+    idle_workers) worker_liveness_reason="managed workers are idle but heartbeat sidecars are running" ;;
+    *)
+      if [[ "${worker_tmux_access:-unknown}" == "denied" ]]; then
+        worker_liveness_status="unknown"
+        worker_liveness_reason="tmux inspection unavailable from current environment"
+      elif [[ -z "${worker_liveness_status:-}" ]]; then
+        worker_liveness_status="unknown"
+      fi
+      ;;
+  esac
+fi
+
+if [[ -f "$HEARTBEAT" ]]; then
+  heartbeat_stamp="$(extract_value '^- Last update:' "$HEARTBEAT")"
+  heartbeat_actor="$(extract_value '^- Actor:' "$HEARTBEAT")"
+  heartbeat_task="$(extract_value '^- Board task:' "$HEARTBEAT")"
+  heartbeat_color="$(extract_value '^- Board color:' "$HEARTBEAT")"
+  heartbeat_epoch="$(timestamp_to_epoch "$heartbeat_stamp")"
+  if (( heartbeat_epoch > 0 )); then
+    heartbeat_age_seconds=$(( now_epoch - heartbeat_epoch ))
+    if (( heartbeat_age_seconds <= IDLE_THRESHOLD_SECONDS )); then
+      heartbeat_status="fresh"
+    else
+      heartbeat_status="stale"
+    fi
+  fi
+fi
+
+supervisor_stamp=""
+supervisor_epoch=0
+supervisor_age_seconds=-1
+supervisor_status="missing"
+
+if [[ -f "$SUPERVISOR_STATUS" ]]; then
+  supervisor_stamp="$(extract_value '^- Last run:' "$SUPERVISOR_STATUS")"
+  supervisor_epoch="$(timestamp_to_epoch "$supervisor_stamp")"
+  if (( supervisor_epoch > 0 )); then
+    supervisor_age_seconds=$(( now_epoch - supervisor_epoch ))
+    supervisor_status="present"
+  fi
+fi
+
+board_stamp=""
+board_status="missing"
+
+if [[ -f "$BIG_BOARD" ]]; then
+  board_stamp="$(grep -m1 '^As of last heartbeat:' "$BIG_BOARD" 2>/dev/null | sed 's/^As of last heartbeat:[[:space:]]*//')"
+  board_status="present"
+fi
+
+if [[ "$board_status" == "present" && -n "$heartbeat_stamp" && "$board_stamp" == "$heartbeat_stamp" ]]; then
+  board_sync="synced"
+elif [[ "$board_status" == "present" && -n "$heartbeat_stamp" ]]; then
+  board_sync="out_of_sync"
+else
+  board_sync="unknown"
+fi
+
+next_task=""
+next_color=""
+target_status="none_remaining"
+
+if [[ -x "$NEXT_TASK_RUNNER" ]]; then
+  next_output="$("$NEXT_TASK_RUNNER")"
+  if [[ "$next_output" != "declare_magic_hour" ]]; then
+    next_task="$(printf '%s\n' "$next_output" | awk -F= '/^next_task=/{print $2}')"
+    next_color="$(printf '%s\n' "$next_output" | awk -F= '/^status=/{print $2}')"
+    if [[ -n "$next_task" && ( "$next_color" == "RED" || "$next_color" == "YELLOW" ) ]]; then
+      target_status="assigned"
+    else
+      target_status="missing"
+    fi
+  fi
+fi
+
+if [[ "$target_status" == "assigned" && -x "$TASK_STATUS_RUNNER" ]]; then
+  if task_output="$(AI_WORKSTREAM="$next_task" "$TASK_STATUS_RUNNER" 2>/dev/null)"; then
+    task_record_status="present"
+    task_definition_of_done="$(load_task_detail definition_of_done)"
+    task_next_action="$(load_task_detail next_action)"
+    task_expected_artifact="$(load_task_detail expected_artifact)"
+    task_validation_rule="$(load_task_detail validation_rule)"
+    task_blocker="$(load_task_detail blocker)"
+    task_stage_reached="$(load_task_detail stage_reached)"
+    task_missing_signals="$(load_task_detail missing_signals)"
+    task_recommended_next_action="$(load_task_detail recommended_next_action)"
+    task_assigned_worker="$(load_task_detail assigned_worker)"
+    task_latest_artifact="$(load_task_detail latest_artifact)"
+    task_latest_validation_result="$(load_task_detail latest_validation_result)"
+    task_latest_validation_artifact="$(load_task_detail latest_validation_artifact)"
+    task_latest_review_artifact="$(load_task_detail latest_review_artifact)"
+    task_latest_review_result="$(load_task_detail latest_review_result)"
+    task_progress_state="$(load_task_detail progress_state)"
+    task_last_update="$(load_task_detail last_update)"
+  fi
+fi
+
+if [[ -n "$worker_summary" && "$task_assigned_worker" != "none" ]]; then
+  assigned_worker_state="$(printf '%s\n' "$worker_summary" | awk -v worker="$task_assigned_worker" '
+    $0 ~ "^worker=" worker " " {
+      for (i = 1; i <= NF; i++) {
+        if ($i ~ /^worker_state=/) {
+          sub(/^worker_state=/, "", $i)
+          print $i
+          exit
+        }
+      }
+    }
+  ')"
+  assigned_worker_cmd="$(printf '%s\n' "$worker_summary" | awk -v worker="$task_assigned_worker" '
+    $0 ~ "^worker=" worker " " {
+      for (i = 1; i <= NF; i++) {
+        if ($i ~ /^cmd=/) {
+          sub(/^cmd=/, "", $i)
+          print $i
+          exit
+        }
+      }
+    }
+  ')"
+  [[ -n "$assigned_worker_state" ]] || assigned_worker_state="unknown"
+  [[ -n "$assigned_worker_cmd" ]] || assigned_worker_cmd="unknown"
+fi
+
+heartbeat_target_status="none_required"
+if [[ "$target_status" == "assigned" ]]; then
+  if [[ -z "$heartbeat_task" || "$heartbeat_task" == "unassigned" || "$heartbeat_task" == "unknown" ]]; then
+    heartbeat_target_status="missing"
+  elif [[ "$heartbeat_color" != "RED" && "$heartbeat_color" != "YELLOW" ]]; then
+    heartbeat_target_status="missing"
+  elif [[ "$heartbeat_task" == "$next_task" && "$heartbeat_color" == "$next_color" ]]; then
+    heartbeat_target_status="matched"
+  else
+    heartbeat_target_status="drifted"
+  fi
+fi
+
+review_gap_status="unknown"
+review_gap_detail="not_checked"
+if [[ -x "$REVIEW_GAP_CHECK" ]]; then
+  if review_gap_output="$("$REVIEW_GAP_CHECK" 2>&1)"; then
+    review_gap_status="clear"
+    review_gap_detail="$review_gap_output"
+  else
+    review_gap_status="gap"
+    review_gap_detail="$review_gap_output"
+  fi
+fi
+
+recovery_status="clear"
+recovery_detail="no_recent_dead_or_stuck_recovery"
+if [[ -f "$RECOVERY_STATUS" ]]; then
+  recovery_status="$(extract_value '^- Recovery status:' "$RECOVERY_STATUS")"
+  recovery_detail="$(extract_value '^- Recovery detail:' "$RECOVERY_STATUS")"
+  [[ -n "$recovery_status" ]] || recovery_status="clear"
+  [[ -n "$recovery_detail" ]] || recovery_detail="no_recent_dead_or_stuck_recovery"
+fi
+
+overall_status="on_track"
+plain_reason="healthy"
+
+if [[ "$recovery_status" == "pending" ]]; then
+  overall_status="at_risk"
+  plain_reason="worker recovery completed but status/dashboard/board verification is pending"
+elif [[ "$target_status" == "assigned" && "$task_record_status" != "present" ]]; then
+  overall_status="at_risk"
+  plain_reason="idle without assignment"
+elif [[ "$target_status" == "assigned" && ( -z "$task_next_action" || "$task_next_action" == "none" ) ]]; then
+  overall_status="at_risk"
+  plain_reason="idle without assignment"
+elif [[ "$task_blocker" != "" && "$task_blocker" != "none" ]]; then
+  overall_status="at_risk"
+  plain_reason="blocked"
+elif [[ "$task_progress_state" == "artifact_recorded" || "$task_progress_state" == "validation_pending" ]] && [[ -z "$task_latest_validation_result" || "$task_latest_validation_result" == "pending" ]]; then
+  overall_status="at_risk"
+  plain_reason="artifact produced but validation missing"
+elif [[ "$task_progress_state" == "validation_failed" || "$task_progress_state" == semantic_stage_*_failed || "$task_latest_validation_result" == fail* ]]; then
+  overall_status="at_risk"
+  plain_reason="validation failed"
+elif [[ "$task_progress_state" == "review_gap" ]]; then
+  overall_status="at_risk"
+  plain_reason="review gap"
+elif [[ "$task_progress_state" == "waiting_manual_decision" ]]; then
+  overall_status="at_risk"
+  plain_reason="waiting for manual decision"
+elif [[ "$task_assigned_worker" != "none" && "$assigned_worker_state" == "idle" && "$task_latest_artifact" == "none" ]]; then
+  overall_status="at_risk"
+  plain_reason="idle without assignment"
+elif [[ "$board_sync" == "out_of_sync" ]]; then
+  overall_status="at_risk"
+  plain_reason="worker heartbeat updated but board render failed"
+elif [[ "$worker_liveness_status" == "dead_workers" ]]; then
+  overall_status="at_risk"
+  plain_reason="one or more managed workers are dead"
+elif [[ "$worker_liveness_status" == "stuck_workers" ]]; then
+  overall_status="at_risk"
+  plain_reason="one or more managed workers are stuck"
+elif [[ "$target_status" == "assigned" && "$heartbeat_status" != "fresh" && "$supervisor_status" == "present" ]]; then
+  overall_status="idle_risk"
+  plain_reason="supervisor ran but no worker heartbeat"
+elif [[ "$target_status" == "assigned" && "$heartbeat_target_status" == "missing" ]]; then
+  overall_status="at_risk"
+  plain_reason="no active RED/YELLOW target"
+elif [[ "$target_status" == "assigned" && "$heartbeat_target_status" == "drifted" ]]; then
+  overall_status="at_risk"
+  plain_reason="worker target drifted from highest-priority RED/YELLOW task"
+elif [[ "$review_gap_status" == "gap" ]]; then
+  overall_status="at_risk"
+  plain_reason="qwen review gap after codex changes"
+elif [[ "$target_status" == "none_remaining" ]]; then
+  overall_status="magic_hour"
+  plain_reason="no RED/YELLOW work remains"
+fi
+
+printf 'overall_status=%s\n' "$overall_status"
+printf 'plain_reason=%s\n' "$plain_reason"
+printf 'heartbeat_status=%s\n' "$heartbeat_status"
+printf 'heartbeat_stamp=%s\n' "$heartbeat_stamp"
+printf 'heartbeat_actor=%s\n' "${heartbeat_actor:-unknown}"
+printf 'heartbeat_task=%s\n' "${heartbeat_task:-unknown}"
+printf 'heartbeat_color=%s\n' "${heartbeat_color:-unknown}"
+printf 'heartbeat_age_seconds=%s\n' "$heartbeat_age_seconds"
+printf 'supervisor_status=%s\n' "$supervisor_status"
+printf 'supervisor_stamp=%s\n' "$supervisor_stamp"
+printf 'supervisor_age_seconds=%s\n' "$supervisor_age_seconds"
+printf 'board_status=%s\n' "$board_status"
+printf 'board_last_heartbeat=%s\n' "$board_stamp"
+printf 'board_sync=%s\n' "$board_sync"
+printf 'target_status=%s\n' "$target_status"
+printf 'assigned_task=%s\n' "${next_task:-none}"
+printf 'assigned_color=%s\n' "${next_color:-none}"
+printf 'heartbeat_target_status=%s\n' "$heartbeat_target_status"
+printf 'worker_liveness_status=%s\n' "$worker_liveness_status"
+printf 'worker_liveness_reason=%s\n' "$worker_liveness_reason"
+printf 'worker_fresh_count=%s\n' "${fresh_worker_count:-0}"
+printf 'worker_dead_count=%s\n' "${dead_worker_count:-0}"
+printf 'worker_idle_count=%s\n' "${idle_worker_count:-0}"
+printf 'worker_stuck_count=%s\n' "${stuck_worker_count:-0}"
+printf 'worker_missing_heartbeat_count=%s\n' "${missing_heartbeat_count:-0}"
+printf 'worker_stale_heartbeat_count=%s\n' "${stale_heartbeat_count:-0}"
+printf 'review_gap_status=%s\n' "$review_gap_status"
+printf 'review_gap_detail=%s\n' "$review_gap_detail"
+printf 'recovery_status=%s\n' "$recovery_status"
+printf 'recovery_detail=%s\n' "$recovery_detail"
+printf 'task_record_status=%s\n' "$task_record_status"
+printf 'task_definition_of_done=%s\n' "$task_definition_of_done"
+printf 'task_next_action=%s\n' "$task_next_action"
+printf 'task_expected_artifact=%s\n' "$task_expected_artifact"
+printf 'task_validation_rule=%s\n' "$task_validation_rule"
+printf 'task_blocker=%s\n' "$task_blocker"
+printf 'task_stage_reached=%s\n' "$task_stage_reached"
+printf 'task_missing_signals=%s\n' "$task_missing_signals"
+printf 'task_recommended_next_action=%s\n' "$task_recommended_next_action"
+printf 'task_assigned_worker=%s\n' "$task_assigned_worker"
+printf 'task_assigned_worker_state=%s\n' "$assigned_worker_state"
+printf 'task_assigned_worker_cmd=%s\n' "$assigned_worker_cmd"
+printf 'task_latest_artifact=%s\n' "$task_latest_artifact"
+printf 'task_latest_validation_result=%s\n' "$task_latest_validation_result"
+printf 'task_latest_validation_artifact=%s\n' "$task_latest_validation_artifact"
+printf 'task_latest_review_artifact=%s\n' "$task_latest_review_artifact"
+printf 'task_latest_review_result=%s\n' "$task_latest_review_result"
+printf 'task_progress_state=%s\n' "$task_progress_state"
+printf 'task_last_update=%s\n' "$task_last_update"
+printf 'worker_summary=%s\n' "$worker_summary"

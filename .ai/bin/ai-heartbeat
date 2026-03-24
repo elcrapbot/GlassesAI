@@ -5,12 +5,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 AI_DIR="$REPO_ROOT/.ai"
 CURRENT_STATE="$AI_DIR/CURRENT_STATE.md"
-HEARTBEAT="$AI_DIR/HEARTBEAT.md"
+HEARTBEAT="${AI_HEARTBEAT_FILE:-$AI_DIR/HEARTBEAT.md}"
 WORK_LOG="$AI_DIR/WORK_LOG.md"
 EXECUTION_BOARD="$AI_DIR/EXECUTION_BOARD.md"
 WATCHDOG="$AI_DIR/WATCHDOG.md"
 BIG_BOARD="$AI_DIR/BIG_BOARD.md"
 MAGIC_HOUR="$AI_DIR/MAGIC_HOUR.md"
+BOARD_RENDER="$AI_DIR/bin/ai-board-render"
 
 MODE="${1:-once}"
 INTERVAL_SECONDS="${AI_HEARTBEAT_INTERVAL:-900}"
@@ -24,6 +25,7 @@ BOARD_TASK="${AI_BOARD_TASK:-unassigned}"
 BOARD_COLOR="${AI_BOARD_COLOR:-unassigned}"
 HEARTBEAT_SLA_MINUTES="${AI_HEARTBEAT_SLA_MINUTES:-15}"
 SESSION_NAME="${TMUX_SESSION_NAME:-${TMUX:-standalone}}"
+APPEND_WORK_LOG="${AI_HEARTBEAT_APPEND_WORK_LOG:-1}"
 
 read_state_summary() {
   if [[ -f "$CURRENT_STATE" ]]; then
@@ -48,11 +50,50 @@ read_board_summary() {
   fi
 }
 
+read_big_board_summary() {
+  if [[ -f "$BIG_BOARD" ]]; then
+    awk '
+      /^\| Workstream / { capture=1; next }
+      capture && /^\| ---/ { next }
+      capture && /^\|/ {
+        print
+        count++
+        if (count == 5) exit
+      }
+    ' "$BIG_BOARD"
+  else
+    echo "No BIG_BOARD.md found."
+  fi
+}
+
+read_magic_hour_summary() {
+  if [[ -f "$MAGIC_HOUR" ]]; then
+    awk '
+      /^## Checks/ { exit }
+      { print }
+    ' "$MAGIC_HOUR"
+  else
+    echo "No MAGIC_HOUR.md found."
+  fi
+}
+
+read_watchdog_summary() {
+  if [[ -f "$WATCHDOG" ]]; then
+    awk '
+      /^## Heartbeat SLA/ { exit }
+      { print }
+    ' "$WATCHDOG"
+  else
+    echo "No WATCHDOG.md found."
+  fi
+}
+
 write_heartbeat() {
   local stamp
   stamp="$(date '+%Y-%m-%d %H:%M:%S %Z')"
 
   mkdir -p "$AI_DIR"
+  mkdir -p "$(dirname "$HEARTBEAT")"
   if [[ ! -f "$WORK_LOG" ]]; then
     printf '# Work Log\n\n' > "$WORK_LOG"
   fi
@@ -76,15 +117,15 @@ write_heartbeat() {
     read_board_summary
     if [[ -f "$BIG_BOARD" ]]; then
       printf '\n## Big Board Reminder\n\n'
-      sed -n '1,40p' "$BIG_BOARD"
+      read_big_board_summary
     fi
     if [[ -f "$MAGIC_HOUR" ]]; then
       printf '\n## Magic Hour Reminder\n\n'
-      sed -n '1,40p' "$MAGIC_HOUR"
+      read_magic_hour_summary
     fi
     if [[ -f "$WATCHDOG" ]]; then
       printf '\n## Watchdog Reminder\n\n'
-      sed -n '1,40p' "$WATCHDOG"
+      read_watchdog_summary
     fi
     printf '\n## Rule\n\n'
     printf -- '- Read `CURRENT_STATE.md` before starting work.\n'
@@ -93,7 +134,13 @@ write_heartbeat() {
     printf -- '- Write `WORK_LOG.md` or `CURRENT_STATE.md` before context gets thin or the active task changes.\n'
   } > "$HEARTBEAT"
 
-  printf -- '%s\n' "- $stamp [$ACTOR] milestone=$MILESTONE board_task=$BOARD_TASK board_color=$BOARD_COLOR risk=$RISK blocker=$BLOCKER task=$TASK next=$NEXT_STEP" >> "$WORK_LOG"
+  if [[ -x "$BOARD_RENDER" ]]; then
+    "$BOARD_RENDER"
+  fi
+
+  if [[ "$APPEND_WORK_LOG" == "1" ]]; then
+    printf -- '%s\n' "- $stamp [$ACTOR] milestone=$MILESTONE board_task=$BOARD_TASK board_color=$BOARD_COLOR risk=$RISK blocker=$BLOCKER task=$TASK next=$NEXT_STEP" >> "$WORK_LOG"
+  fi
   echo "heartbeat: $stamp [$ACTOR] $MILESTONE $BOARD_COLOR $BOARD_TASK"
 }
 

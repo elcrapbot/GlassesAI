@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "provider": "amazon",
+      "provider_product_id": "A1",
+      "title": "Acme Humidifier",
+      "brand": null,
+      "price": null,
+      "currency": null,
+      "image_url": null,
+      "product_url": null,
+      "rating": null,
+      "review_count": null,
+      "availability": null,
+      "upc": null,
+      "model": null,
+      "confidence": 0.8,
+      "raw_response": null
+    },
+    {
+      "provider": "amazon",
+      "provider_product_id": "A1",
+      "title": "Acme Humidifier",
+      "brand": null,
+      "price": null,
+      "currency": null,
+      "image_url": null,
+      "product_url": null,
+      "rating": null,
+      "review_count": null,
+      "availability": null,
+      "upc": null,
+      "model": null,
+      "confidence": 0.8,
+      "raw_response": null
+    }
+  ],
+  "provider": "amazon",
+  "lookup_type": "search_product",
+  "timestamp": "2026-03-23T01:20:15.799101+00:00"
+}

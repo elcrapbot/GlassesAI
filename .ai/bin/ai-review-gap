@@ -5,6 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 AI_DIR="$REPO_ROOT/.ai"
 DAILY_AGENT_LOG="$AI_DIR/DAILY_AGENT_LOG.md"
+LAST_REVIEW_SUMMARY="$AI_DIR/LAST_REVIEW_SUMMARY.md"
 PEER_REVIEW_LOG="$AI_DIR/PEER_REVIEW_LOG.md"
 
 timestamp_to_epoch() {
@@ -29,41 +30,123 @@ latest_actor_stamp() {
   ' "$DAILY_AGENT_LOG" 2>/dev/null
 }
 
-latest_qwen_review_about_codex() {
-  awk '
-    $0 ~ /^- / {
+latest_actor_workstream() {
+  local actor="$1"
+  awk -v actor="$actor" '
+    $0 ~ /^- / && $0 ~ "\\[" actor "\\]" { capture=1; next }
+    capture && /  - workstream: / { sub(/^  - workstream: /, "", $0); workstream=$0; capture=0 }
+    END { if (workstream) print workstream }
+  ' "$DAILY_AGENT_LOG" 2>/dev/null
+}
+
+latest_actor_artifact() {
+  local actor="$1"
+  awk -v actor="$actor" '
+    $0 ~ /^- / && $0 ~ "\\[" actor "\\]" { capture=1; next }
+    capture && /  - artifact: / { sub(/^  - artifact: /, "", $0); artifact=$0; capture=0 }
+    END { if (artifact) print artifact }
+  ' "$DAILY_AGENT_LOG" 2>/dev/null
+}
+
+latest_qwen_peer_review_stamp_for_workstream() {
+  local workstream="$1"
+  awk -v workstream="$workstream" '
+    /^- / && /\[qwen\]/ {
       line=$0
       sub(/^- /, "", line)
       sub(/ \[[^][]+\]$/, "", line)
-      current_stamp=line
-      current_reviewer=""
-      current_subject=""
+      stamp=line
+      capture=1
+      next
     }
-    /reviewer: qwen/ { current_reviewer="qwen" }
-    /subject: codex/ { current_subject="codex" }
-    current_reviewer=="qwen" && current_subject=="codex" { stamp=current_stamp }
-    END { if (stamp) print stamp }
+    capture && /  - workstream: / {
+      value=$0
+      sub(/^  - workstream: /, "", value)
+      if (value == workstream) matched_stamp=stamp
+      capture=0
+    }
+    END { if (matched_stamp) print matched_stamp }
   ' "$PEER_REVIEW_LOG" 2>/dev/null
 }
 
+latest_qwen_peer_review_verdict_for_workstream() {
+  local workstream="$1"
+  awk -v workstream="$workstream" '
+    /^- / && /\[qwen\]/ { capture=1; matched=0; next }
+    capture && /  - workstream: / {
+      value=$0
+      sub(/^  - workstream: /, "", value)
+      if (value == workstream) matched=1
+      next
+    }
+    capture && matched && /  - verdict: / {
+      value=$0
+      sub(/^  - verdict: /, "", value)
+      verdict=value
+      capture=0
+      matched=0
+    }
+    END { if (verdict) print verdict }
+  ' "$PEER_REVIEW_LOG" 2>/dev/null
+}
+
+latest_qwen_review_summary_stamp() {
+  awk -F': ' '/^- Review timestamp:/{print $2; exit}' "$LAST_REVIEW_SUMMARY" 2>/dev/null
+}
+
+latest_qwen_review_quality() {
+  awk -F': ' '/^- Review quality:/{print $2; exit}' "$LAST_REVIEW_SUMMARY" 2>/dev/null
+}
+
+latest_qwen_reviewer() {
+  awk -F': ' '/^- Last reviewer:/{print $2; exit}' "$LAST_REVIEW_SUMMARY" 2>/dev/null
+}
+
 codex_stamp="$(latest_actor_stamp codex)"
-qwen_stamp="$(latest_qwen_review_about_codex)"
+codex_workstream="$(latest_actor_workstream codex)"
+codex_artifact="$(latest_actor_artifact codex)"
+qwen_stamp="$(latest_qwen_review_summary_stamp)"
+qwen_quality="$(latest_qwen_review_quality)"
+qwen_reviewer="$(latest_qwen_reviewer)"
 codex_epoch="$(timestamp_to_epoch "$codex_stamp")"
 qwen_epoch="$(timestamp_to_epoch "$qwen_stamp")"
+qwen_peer_stamp="$(latest_qwen_peer_review_stamp_for_workstream "$codex_workstream")"
+qwen_peer_verdict="$(latest_qwen_peer_review_verdict_for_workstream "$codex_workstream")"
+qwen_peer_epoch="$(timestamp_to_epoch "$qwen_peer_stamp")"
 
 if (( codex_epoch == 0 )); then
   echo "status=ok reason=no_codex_work_note"
   exit 0
 fi
 
+if [[ -n "$codex_workstream" && "$qwen_peer_verdict" == "low_signal" ]] && (( qwen_peer_epoch >= codex_epoch )); then
+  echo "status=gap reason=low_signal_qwen_review workstream=$codex_workstream codex_stamp=$codex_stamp qwen_stamp=$qwen_peer_stamp artifact=${codex_artifact:-none}"
+  exit 1
+fi
+
+if [[ -n "$codex_workstream" && "$qwen_peer_verdict" != "" && "$qwen_peer_verdict" != "low_signal" ]] && (( qwen_peer_epoch >= codex_epoch )); then
+  echo "status=ok workstream=$codex_workstream codex_stamp=$codex_stamp qwen_stamp=$qwen_peer_stamp artifact=${codex_artifact:-none}"
+  exit 0
+fi
+
 if (( qwen_epoch == 0 )); then
-  echo "status=gap reason=missing_qwen_review codex_stamp=$codex_stamp"
+  echo "status=gap reason=missing_qwen_review workstream=${codex_workstream:-unknown} codex_stamp=$codex_stamp artifact=${codex_artifact:-none}"
+  exit 1
+fi
+
+if [[ "$qwen_reviewer" != "qwen" ]]; then
+  echo "status=gap reason=unexpected_last_reviewer reviewer=${qwen_reviewer:-missing} codex_stamp=$codex_stamp"
   exit 1
 fi
 
 if (( qwen_epoch < codex_epoch )); then
-  echo "status=gap reason=stale_qwen_review codex_stamp=$codex_stamp qwen_stamp=$qwen_stamp"
+  echo "status=gap reason=stale_qwen_review workstream=${codex_workstream:-unknown} codex_stamp=$codex_stamp qwen_stamp=$qwen_stamp artifact=${codex_artifact:-none}"
   exit 1
 fi
 
-echo "status=ok codex_stamp=$codex_stamp qwen_stamp=$qwen_stamp"
+if [[ "$qwen_quality" == "low_signal" ]]; then
+  echo "status=gap reason=low_signal_qwen_review workstream=${codex_workstream:-unknown} codex_stamp=$codex_stamp qwen_stamp=$qwen_stamp artifact=${codex_artifact:-none}"
+  exit 1
+fi
+
+echo "status=ok workstream=${codex_workstream:-unknown} codex_stamp=$codex_stamp qwen_stamp=$qwen_stamp artifact=${codex_artifact:-none}"

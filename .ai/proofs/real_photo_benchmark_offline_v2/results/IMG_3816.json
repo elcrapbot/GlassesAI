@@ -1,0 +1,291 @@
+{
+  "decisions": [
+    {
+      "action": "skip",
+      "speech": "Skip.",
+      "evidence": [
+        "no evidence-backed hit or possible decision was produced"
+      ]
+    }
+  ],
+  "summary_speech": "Skip.",
+  "meta": {
+    "error": null,
+    "source_name": "IMG_3816.jpg",
+    "width": 1200,
+    "height": 1600,
+    "crop_count": 2,
+    "searched_item_count": 2,
+    "configured_search_limit": 2,
+    "marketplace_search_eligible_count": 2,
+    "further_analysis_count": 0,
+    "day": "default",
+    "dependencies": {
+      "opencv": true,
+      "numpy": true,
+      "pyzbar": true,
+      "zxingcpp": true,
+      "easyocr": true,
+      "open_clip": false,
+      "faiss": false,
+      "paddleocr": false
+    },
+    "semantic_stage_reached": "stage_a_meaningful_extraction_failed",
+    "semantic_passed": false,
+    "retrieval_mode": "blocked",
+    "reference_corpus_size": 0
+  },
+  "crops": [
+    {
+      "crop_index": 0,
+      "crop_box": {
+        "x": 0,
+        "y": 0,
+        "w": 1200,
+        "h": 1600
+      },
+      "crop_source": "barcode_detector",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "brand": null,
+      "model": null,
+      "identifier_phrase": null,
+      "ocr_keywords": null,
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.56,
+      "blur_score": 102.377,
+      "glare_score": 0.01,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (missing_serpapi_key)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "google_lens",
+        "matches": [],
+        "top_match": null,
+        "confidence": 0.0,
+        "rank_score": 0.0,
+        "validation": "fail",
+        "decision": "visual_lookup_failed",
+        "reason": "missing_serpapi_key"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "queries_tried": [],
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "queries_tried": [],
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 1,
+      "crop_box": {
+        "x": 305,
+        "y": 316,
+        "w": 572,
+        "h": 473
+      },
+      "crop_source": "contour",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "brand": null,
+      "model": null,
+      "identifier_phrase": null,
+      "ocr_keywords": [],
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.979,
+      "blur_score": 312.129,
+      "glare_score": 0.018,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (missing_serpapi_key)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "google_lens",
+        "matches": [],
+        "top_match": null,
+        "confidence": 0.0,
+        "rank_score": 0.0,
+        "validation": "fail",
+        "decision": "visual_lookup_failed",
+        "reason": "missing_serpapi_key"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "queries_tried": [],
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "queries_tried": [],
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    }
+  ],
+  "further_analysis": []
+}

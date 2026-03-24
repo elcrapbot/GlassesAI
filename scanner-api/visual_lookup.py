@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import socket
@@ -8,9 +9,14 @@ from pathlib import Path
 from typing import Any
 from urllib import error, parse, request
 
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+
 GOOGLE_LENS_ENDPOINT = "https://serpapi.com/search.json"
 BING_VISUAL_ENDPOINT = "https://api.bing.microsoft.com/v7.0/images/visualsearch"
 REQUEST_TIMEOUT_SECONDS = 10
+VISUAL_LOOKUP_CACHE_DIR = Path(__file__).resolve().parent / "data" / "visual_lookup_cache"
 
 
 def encode_image_to_base64(image_path: str) -> str:
@@ -22,9 +28,14 @@ def encode_image_to_base64(image_path: str) -> str:
 
 
 def search_google_lens(image_path: str) -> dict[str, object]:
-    api_key = os.getenv("SERPAPI_KEY", "").strip()
+    api_key = os.getenv("SERPAPI_API_KEY", "").strip()
     if not api_key:
         return _empty_result("google_lens", "missing_serpapi_key")
+
+    cache_key = _build_cache_key("google_lens", image_path)
+    cached = _read_cached_result(cache_key)
+    if cached is not None:
+        return cached
 
     image_url = os.getenv("VISUAL_LOOKUP_IMAGE_URL", "").strip()
     params: dict[str, str] = {
@@ -69,14 +80,23 @@ def search_google_lens(image_path: str) -> dict[str, object]:
                 }
             )
     if not matches:
-        return _empty_result("google_lens", "no_matches")
-    return _build_normalized_result("google_lens", matches, "ok")
+        result = _empty_result("google_lens", "no_matches")
+        _write_cached_result(cache_key, result)
+        return result
+    result = _build_normalized_result("google_lens", matches, "ok")
+    _write_cached_result(cache_key, result)
+    return result
 
 
 def search_bing_visual(image_path: str) -> dict[str, object]:
     api_key = os.getenv("BING_VISUAL_KEY", "").strip()
     if not api_key:
         return _empty_result("bing_visual", "missing_bing_visual_key")
+
+    cache_key = _build_cache_key("bing_visual", image_path)
+    cached = _read_cached_result(cache_key)
+    if cached is not None:
+        return cached
 
     boundary = "codex-visual-lookup-boundary"
     try:
@@ -139,8 +159,12 @@ def search_bing_visual(image_path: str) -> dict[str, object]:
                         }
                     )
     if not matches:
-        return _empty_result("bing_visual", "no_matches")
-    return _build_normalized_result("bing_visual", matches, "ok")
+        result = _empty_result("bing_visual", "no_matches")
+        _write_cached_result(cache_key, result)
+        return result
+    result = _build_normalized_result("bing_visual", matches, "ok")
+    _write_cached_result(cache_key, result)
+    return result
 
 
 def run_visual_lookup(image_path: str) -> dict[str, object]:
@@ -216,11 +240,16 @@ def _build_normalized_result(
 ) -> dict[str, object]:
     top_match = matches[0]["title"] if matches else None
     rank_score = _to_float(matches[0].get("rank_score")) if matches else 0.0
+    validation = "pass" if rank_score >= 0.4 else "fail"
+    decision = "visual_match_found" if validation == "pass" else "visual_lookup_failed"
     return {
         "source": source,
         "matches": matches,
         "top_match": top_match,
+        "confidence": rank_score,
         "rank_score": rank_score,
+        "validation": validation,
+        "decision": decision,
         "reason": reason,
     }
 
@@ -230,7 +259,10 @@ def _empty_result(source: str, reason: str) -> dict[str, object]:
         "source": source,
         "matches": [],
         "top_match": None,
+        "confidence": 0.0,
         "rank_score": 0.0,
+        "validation": "fail",
+        "decision": "visual_lookup_failed",
         "reason": reason,
     }
 
@@ -255,3 +287,34 @@ def _to_float(value: object) -> float:
         return float(value)
     except (TypeError, ValueError):
         return 0.0
+
+
+def _build_cache_key(source: str, image_path: str) -> str:
+    path = Path(image_path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    return f"{source}_{digest}"
+
+
+def _cache_path(cache_key: str) -> Path:
+    return VISUAL_LOOKUP_CACHE_DIR / f"{cache_key}.json"
+
+
+def _read_cached_result(cache_key: str) -> dict[str, object] | None:
+    path = _cache_path(cache_key)
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if isinstance(payload, dict):
+        payload["cache_hit"] = True
+        return payload
+    return None
+
+
+def _write_cached_result(cache_key: str, result: dict[str, object]) -> None:
+    VISUAL_LOOKUP_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    payload = dict(result)
+    payload["cache_hit"] = False
+    _cache_path(cache_key).write_text(json.dumps(payload, indent=2), encoding="utf-8")

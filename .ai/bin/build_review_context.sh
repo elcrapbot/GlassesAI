@@ -36,6 +36,18 @@ key_files=(
   "bridge/llm_bridge/transfer_mode.py"
 )
 
+changed_files() {
+  if ! git -C "$REPO_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    return
+  fi
+
+  {
+    git -C "$REPO_ROOT" diff --name-only
+    git -C "$REPO_ROOT" diff --cached --name-only
+    git -C "$REPO_ROOT" ls-files --others --exclude-standard
+  } | awk 'NF && !seen[$0]++'
+}
+
 git_summary() {
   if git -C "$REPO_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     git -C "$REPO_ROOT" status --short
@@ -94,6 +106,43 @@ directory_summary() {
     echo '```'
     echo
   done
+
+  changed_list="$(changed_files || true)"
+  if [[ -n "$changed_list" ]]; then
+    echo "## Changed Files To Review First"
+    echo
+    echo '```text'
+    printf '%s\n' "$changed_list"
+    echo '```'
+    echo
+
+    while IFS= read -r relative_path; do
+      [[ -z "$relative_path" ]] && continue
+      absolute_path="$REPO_ROOT/$relative_path"
+      echo "### Changed: $relative_path"
+      echo
+      if git -C "$REPO_ROOT" ls-files --error-unmatch "$relative_path" >/dev/null 2>&1; then
+        echo "#### Diff"
+        echo
+        echo '```diff'
+        git -C "$REPO_ROOT" diff -- "$relative_path" || true
+        git -C "$REPO_ROOT" diff --cached -- "$relative_path" || true
+        echo '```'
+        echo
+      else
+        echo "_Untracked file_"
+        echo
+      fi
+      if [[ -f "$absolute_path" ]]; then
+        echo "#### Current Contents"
+        echo
+        echo '```'
+        sed -n '1,260p' "$absolute_path"
+        echo '```'
+        echo
+      fi
+    done <<< "$changed_list"
+  fi
 } > "$OUTPUT_FILE"
 
 printf '%s\n' "$OUTPUT_FILE"

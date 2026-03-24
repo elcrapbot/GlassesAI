@@ -12,6 +12,9 @@ END_COLOR="${AI_END_COLOR:-}"
 WHAT_CHANGED="${AI_WHAT_CHANGED:-}"
 FILES="${AI_FILES:-none}"
 TESTS="${AI_TESTS:-none}"
+ARTIFACT="${AI_ARTIFACT:-none}"
+VALIDATION="${AI_VALIDATION:-pending}"
+DOD_MET="${AI_DOD_MET:-no}"
 
 if [[ -z "$WORKSTREAM" || -z "$START_COLOR" || -z "$END_COLOR" || -z "$WHAT_CHANGED" ]]; then
   echo "usage via env: AI_ACTOR AI_WORKSTREAM AI_START_COLOR AI_END_COLOR AI_WHAT_CHANGED [AI_FILES] [AI_TESTS]"
@@ -32,6 +35,9 @@ fi
   printf -- '  - what_changed: %s\n' "$WHAT_CHANGED"
   printf -- '  - files: %s\n' "$FILES"
   printf -- '  - tests: %s\n' "$TESTS"
+  printf -- '  - artifact: %s\n' "$ARTIFACT"
+  printf -- '  - validation: %s\n' "$VALIDATION"
+  printf -- '  - definition_of_done_met: %s\n' "$DOD_MET"
 } >> "$LOG_FILE"
 
 echo "logged work note for $ACTOR / $WORKSTREAM"

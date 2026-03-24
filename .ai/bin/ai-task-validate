@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+TASK_STATUS="$REPO_ROOT/.ai/bin/ai-task-status"
+TASK_UPDATE="$REPO_ROOT/.ai/bin/ai-task-update"
+VALIDATION_DIR="$REPO_ROOT/.ai/validation"
+WORKSTREAM="${AI_WORKSTREAM:-${1:-}}"
+
+if [[ -z "$WORKSTREAM" ]]; then
+  echo "usage: ai-task-validate <workstream> or AI_WORKSTREAM=<workstream>"
+  exit 2
+fi
+
+if [[ ! -x "$TASK_STATUS" || ! -x "$TASK_UPDATE" ]]; then
+  echo "missing task helpers"
+  exit 1
+fi
+
+task_output="$(AI_WORKSTREAM="$WORKSTREAM" "$TASK_STATUS")"
+expected_artifact="$(printf '%s\n' "$task_output" | awk -F= '/^expected_artifact=/{print substr($0, index($0, "=") + 1); exit}')"
+validation_rule="$(printf '%s\n' "$task_output" | awk -F= '/^validation_rule=/{print substr($0, index($0, "=") + 1); exit}')"
+latest_artifact="$(printf '%s\n' "$task_output" | awk -F= '/^latest_artifact=/{print substr($0, index($0, "=") + 1); exit}')"
+
+extract_validation_field() {
+  local key="$1"
+  local file="$2"
+  awk -F= -v key="$key" '$1 == key { print substr($0, index($0, "=") + 1); exit }' "$file" 2>/dev/null
+}
+
+artifact_path="$expected_artifact"
+if [[ -z "$artifact_path" || "$artifact_path" == "none" ]]; then
+  echo "result=pending reason=no_expected_artifact"
+  exit 1
+fi
+
+if [[ ! -f "$REPO_ROOT/$artifact_path" ]]; then
+  echo "result=pending reason=artifact_missing artifact=$artifact_path"
+  exit 1
+fi
+
+if [[ "$latest_artifact" != "$artifact_path" ]]; then
+  AI_WORKSTREAM="$WORKSTREAM" AI_LATEST_ARTIFACT="$artifact_path" AI_PROGRESS_STATE="artifact_recorded" "$TASK_UPDATE" >/dev/null
+fi
+
+if [[ -z "$validation_rule" || "$validation_rule" == "none" ]]; then
+  echo "result=pending reason=no_validation_rule artifact=$artifact_path"
+  exit 1
+fi
+
+if [[ "$validation_rule" != cmd:* ]]; then
+  AI_WORKSTREAM="$WORKSTREAM" AI_PROGRESS_STATE="validation_pending" "$TASK_UPDATE" >/dev/null
+  echo "result=pending reason=manual_validation_required artifact=$artifact_path"
+  exit 1
+fi
+
+mkdir -p "$VALIDATION_DIR"
+slug="$(printf '%s' "$WORKSTREAM" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\+/_/g; s/^_//; s/_$//')"
+validation_file="$VALIDATION_DIR/${slug}_latest.txt"
+validation_cmd="${validation_rule#cmd: }"
+
+if (
+  cd "$REPO_ROOT"
+  eval "$validation_cmd"
+) >"$validation_file" 2>&1; then
+  stage_reached="$(extract_validation_field stage_reached "$validation_file")"
+  missing_signals="$(extract_validation_field missing_signals "$validation_file")"
+  validation_blocker="$(extract_validation_field blocker "$validation_file")"
+  recommended_next_action="$(extract_validation_field recommended_next_action "$validation_file")"
+  progress_state="$(extract_validation_field progress_state "$validation_file")"
+  AI_WORKSTREAM="$WORKSTREAM" \
+  AI_LATEST_ARTIFACT="$artifact_path" \
+  AI_LATEST_VALIDATION_RESULT="pass" \
+  AI_LATEST_VALIDATION_ARTIFACT=".ai/validation/${slug}_latest.txt" \
+  AI_BLOCKER="${validation_blocker:-none}" \
+  AI_STAGE_REACHED="${stage_reached:-none}" \
+  AI_MISSING_SIGNALS="${missing_signals:-none}" \
+  AI_RECOMMENDED_NEXT_ACTION="${recommended_next_action:-none}" \
+  AI_PROGRESS_STATE="${progress_state:-validation_passed}" \
+  "$TASK_UPDATE" >/dev/null
+  echo "result=pass artifact=$artifact_path validation_artifact=.ai/validation/${slug}_latest.txt"
+  exit 0
+fi
+
+stage_reached="$(extract_validation_field stage_reached "$validation_file")"
+missing_signals="$(extract_validation_field missing_signals "$validation_file")"
+validation_blocker="$(extract_validation_field blocker "$validation_file")"
+recommended_next_action="$(extract_validation_field recommended_next_action "$validation_file")"
+progress_state="$(extract_validation_field progress_state "$validation_file")"
+AI_WORKSTREAM="$WORKSTREAM" \
+AI_LATEST_ARTIFACT="$artifact_path" \
+AI_LATEST_VALIDATION_RESULT="fail" \
+AI_LATEST_VALIDATION_ARTIFACT=".ai/validation/${slug}_latest.txt" \
+AI_BLOCKER="${validation_blocker:-semantic validation failed}" \
+AI_STAGE_REACHED="${stage_reached:-none}" \
+AI_MISSING_SIGNALS="${missing_signals:-unknown}" \
+AI_RECOMMENDED_NEXT_ACTION="${recommended_next_action:-rerun validation and inspect the validation artifact}" \
+AI_PROGRESS_STATE="${progress_state:-validation_failed}" \
+"$TASK_UPDATE" >/dev/null
+echo "result=fail artifact=$artifact_path validation_artifact=.ai/validation/${slug}_latest.txt"
+exit 1

@@ -1,6 +1,6 @@
 # Big Board
 
-As of last heartbeat: 2026-03-16 19:42:02 EDT
+As of last heartbeat: 2026-03-24 11:36:50 EDT
 
 ## Status Key
 
@@ -54,8 +54,8 @@ As of last heartbeat: 2026-03-16 19:42:02 EDT
 
 | Milestone | Due | Status | Color | Meaning |
 | --- | --- | --- | --- | --- |
-| M1 | 2026-03-16 | in_progress | YELLOW | Active but not closed |
-| M2 | 2026-03-17 | pending | RED | Not done |
+| M1 | 2026-03-16 | completed | GREEN | Completed and verified |
+| M2 | 2026-03-17 | in_progress | YELLOW | Active but not closed |
 | M3 | 2026-03-18 | pending | RED | Not done |
 | M4 | 2026-03-19 | pending | RED | Not done |
 | M5 | 2026-03-20 | pending | RED | Not done |
@@ -76,3 +76,17 @@ As of last heartbeat: 2026-03-16 19:42:02 EDT
 - Delivery owner: Codex
 - Review pressure: Gemini and Qwen
 - Foreman mechanism: `EXECUTION_BOARD.md`, `WATCHDOG.md`, `HEARTBEAT.md`, `MAGIC_HOUR.md`, `BIG_BOARD_STATE.tsv`, and `ai-watchdog`
+
+## Active Outcome
+
+- Task: [YELLOW] Multi-item crop proposal
+- Progress: semantic_validation_passed
+- Definition of done: Crops from a cluttered test image are produced consistently enough that the proposal is no longer only a partial route.
+- Next action: cmd: cd scanner-api && .venv/bin/python scan_file.py "../Test Photos/IMG_3810.jpg" > ../.ai/proofs/multi_item_crop_proposal_scan.txt 2>&1
+- Assigned worker: ops
+- Latest artifact: .ai/proofs/multi_item_crop_proposal_scan.txt
+- Stage reached: stage_c_evidence_backed_decision_passed
+- Missing signals: none
+- Latest validation: pass
+- Blocker: none
+- Recommended next action: none

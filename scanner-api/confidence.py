@@ -14,6 +14,17 @@ def score_candidate(
     ocr_text = _clean_token(identifiers.get("ocr_text"))
     brand = _clean_token(identifiers.get("brand"))
     model = _clean_token(identifiers.get("model"))
+    visual_signal_strength = _to_float(identifiers.get("visual_signal_strength"))
+    visual_support_score = _to_float(identifiers.get("visual_support_score"))
+    visual_agreement_count = int(_to_float(identifiers.get("visual_agreement_count")))
+    ocr_confidence = _to_float(identifiers.get("ocr_confidence"))
+    quality_score = _to_float(identifiers.get("crop_quality_score"))
+    quality_blockers = identifiers.get("quality_blockers")
+    candidate_name = _clean_token(candidate.product_name)
+    overlap_score = _token_overlap_score(ocr_text, candidate_name) if ocr_text and candidate_name else 0.0
+    brand_supported = bool(brand and candidate_name and brand.lower() in candidate_name.lower())
+    model_supported = bool(model and candidate_name and model.lower() in candidate_name.lower())
+    advisory_source = candidate.source_type in {"retailer_search", "marketplace_enrichment"}
 
     score += candidate.confidence * 0.35
 
@@ -22,22 +33,62 @@ def score_candidate(
     elif upc:
         score += 0.1
 
-    score += _to_float(identifiers.get("ocr_confidence")) * 0.1
+    score += ocr_confidence * 0.1
 
-    candidate_name = _clean_token(candidate.product_name)
-    if ocr_text and candidate_name:
-        score += _token_overlap_score(ocr_text, candidate_name) * 0.25
+    if overlap_score > 0:
+        score += overlap_score * 0.25
 
-    if brand and candidate_name and brand.lower() in candidate_name.lower():
+    if brand_supported:
         score += 0.08
 
-    if model and candidate_name and model.lower() in candidate_name.lower():
+    if model_supported:
         score += 0.08
 
-    if candidate.source_type == "retailer_search":
+    if quality_score > 0:
+        score += min(quality_score * 0.08, 0.08)
+
+    if advisory_source:
         score -= 0.05
 
+    if visual_support_score > 0 and visual_agreement_count > 0:
+        score += min(visual_support_score * 0.16, 0.14)
+    elif visual_signal_strength > 0 and not advisory_source:
+        score += min(visual_signal_strength * 0.08, 0.06)
+
+    if advisory_source:
+        corroboration_count = sum(
+            1
+            for supported in (
+                bool(upc and candidate.match_type == "exact_barcode"),
+                brand_supported,
+                model_supported,
+                overlap_score >= 0.5,
+                visual_support_score >= 0.7 and visual_agreement_count > 0,
+            )
+            if supported
+        )
+        if overlap_score > 0 and overlap_score < 0.25:
+            score -= 0.1
+        if quality_score < 0.45:
+            score -= 0.08
+        if not upc and corroboration_count == 0:
+            score -= 0.18
+        elif not upc and corroboration_count == 1 and overlap_score < 0.35 and not model_supported:
+            score -= 0.08
+    if isinstance(quality_blockers, list):
+        if "crop_too_wide_or_ambiguous" in quality_blockers:
+            score -= 0.12
+        if "glare_obscures_label" in quality_blockers and not upc:
+            score -= 0.06
+
     final_confidence = max(0.0, min(round(score, 3), 1.0))
+    if candidate.match_type == "exact_barcode" and upc:
+        final_confidence = max(final_confidence, 0.9)
+    elif advisory_source:
+        if not upc and not model_supported and overlap_score < 0.25 and visual_agreement_count == 0:
+            final_confidence = min(final_confidence, 0.45)
+        elif not upc and not model_supported and overlap_score < 0.4 and not brand_supported and ocr_confidence < 0.65:
+            final_confidence = min(final_confidence, 0.55)
     return {
         "confidence": final_confidence,
         "estimated_value": candidate.price,

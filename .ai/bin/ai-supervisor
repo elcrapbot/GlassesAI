@@ -6,13 +6,44 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 AI_DIR="$REPO_ROOT/.ai"
 WORK_LOG="$AI_DIR/WORK_LOG.md"
 HEARTBEAT="$AI_DIR/HEARTBEAT.md"
+HEARTBEAT_DIR="$AI_DIR/heartbeats"
 MAGIC_HOUR_FILE="$AI_DIR/MAGIC_HOUR.md"
 SUPERVISOR_STATUS="$AI_DIR/SUPERVISOR_STATUS.md"
+RECOVERY_STATUS="$AI_DIR/RECOVERY_STATUS.md"
 REVIEW_GAP_CHECK="$AI_DIR/bin/ai-review-gap"
+QWEN_REVIEW_RUNNER="$AI_DIR/bin/qwen_review.sh"
+CONTROL_STATUS_RUNNER="$AI_DIR/bin/ai-control-status"
+BOARD_RENDER="$AI_DIR/bin/ai-board-render"
+WORKER_STATUS_RUNNER="$AI_DIR/bin/ai-worker-status"
+DASHBOARD_RUNNER="$AI_DIR/bin/ai-dashboard"
+STATUS_RUNNER="$AI_DIR/bin/ai-status"
+TASK_STATUS_RUNNER="$AI_DIR/bin/ai-task-status"
+TASK_UPDATE_RUNNER="$AI_DIR/bin/ai-task-update"
+TASK_VALIDATE_RUNNER="$AI_DIR/bin/ai-task-validate"
+VALIDATION_DIR="$AI_DIR/validation"
 
 IDLE_SECONDS="${AI_SUPERVISOR_IDLE_SECONDS:-1200}"
 MAGIC_HOUR_HOUR="${AI_MAGIC_HOUR_HOUR:-20}"
+QWEN_REVIEW_COOLDOWN_SECONDS="${AI_QWEN_REVIEW_COOLDOWN_SECONDS:-3600}"
+STUCK_RESTART_SECONDS="${AI_WORKER_STUCK_RESTART_SECONDS:-7200}"
 SESSIONS=(codex gemini qwen ops)
+
+declare -A PRE_WORKER_STATE=()
+declare -A POST_WORKER_STATE=()
+RECOVERY_TRANSITIONS=()
+TASK_DEFINITION_OF_DONE=""
+TASK_NEXT_ACTION=""
+TASK_EXPECTED_ARTIFACT=""
+TASK_VALIDATION_RULE=""
+TASK_BLOCKER="none"
+TASK_ASSIGNED_WORKER="none"
+TASK_LATEST_ARTIFACT="none"
+TASK_LATEST_VALIDATION_RESULT="pending"
+TASK_LATEST_VALIDATION_ARTIFACT="none"
+TASK_LATEST_REVIEW_ARTIFACT="none"
+TASK_LATEST_REVIEW_RESULT="pending"
+TASK_PROGRESS_STATE="unknown"
+TASK_LAST_UPDATE=""
 
 log_note() {
   local message="$1"
@@ -20,6 +51,33 @@ log_note() {
     printf '# Work Log\n\n' > "$WORK_LOG"
   fi
   printf -- '- %s [supervisor] %s\n' "$(date '+%Y-%m-%d %H:%M:%S %Z')" "$message" >> "$WORK_LOG"
+}
+
+latest_qwen_review_epoch() {
+  local newest
+  newest="$(find "$AI_DIR/reviews" -maxdepth 1 -type f -name 'qwen_review_*.md' -printf '%T@ %f\n' 2>/dev/null | sort -nr | head -n 1 | awk '{print $1}')"
+  if [[ -z "$newest" ]]; then
+    echo 0
+    return
+  fi
+  printf '%.0f\n' "$newest"
+}
+
+should_trigger_qwen_review() {
+  local now last_review age
+  now="$(date +%s)"
+  last_review="$(latest_qwen_review_epoch)"
+  if (( last_review == 0 )); then
+    QWEN_REVIEW_DECISION="missing_review_artifact"
+    return 0
+  fi
+  age=$(( now - last_review ))
+  if (( age >= QWEN_REVIEW_COOLDOWN_SECONDS )); then
+    QWEN_REVIEW_DECISION="stale_review_artifact age_seconds=$age"
+    return 0
+  fi
+  QWEN_REVIEW_DECISION="recent_review_artifact age_seconds=$age"
+  return 1
 }
 
 session_bootstrap_command() {
@@ -51,6 +109,57 @@ ensure_session() {
   log_note "created tmux session $name"
 }
 
+heartbeat_window_command() {
+  local name="$1"
+  local heartbeat_file="$HEARTBEAT_DIR/$name.md"
+  printf "bash -lc 'cd %q && mkdir -p %q && export TMUX_SESSION_NAME=%q AI_ACTOR=%q AI_TASK=%q AI_NEXT_STEP=%q AI_MILESTONE=%q AI_RISK=%q AI_BLOCKER=%q AI_BOARD_TASK=%q AI_BOARD_COLOR=%q AI_HEARTBEAT_FILE=%q AI_HEARTBEAT_APPEND_WORK_LOG=0; exec .ai/bin/ai-heartbeat watch'" \
+    "$REPO_ROOT" \
+    "$HEARTBEAT_DIR" \
+    "$name" \
+    "$name" \
+    "session liveness heartbeat" \
+    "keep worker heartbeat fresh" \
+    "supervision" \
+    "low" \
+    "none" \
+    "${NEXT_TASK:-Supervisor managed liveness}" \
+    "${NEXT_STATUS:-YELLOW}" \
+    "$heartbeat_file"
+}
+
+ensure_heartbeat_window() {
+  local name="$1"
+  local window_target="$name:heartbeat"
+  local cmd
+  cmd="$(heartbeat_window_command "$name")"
+  mkdir -p "$HEARTBEAT_DIR"
+
+  if tmux list-windows -t "$name" -F '#{window_name}' 2>/dev/null | grep -qx 'heartbeat'; then
+    local pane_dead
+    pane_dead="$(tmux display-message -p -t "$window_target" '#{pane_dead}' 2>/dev/null || echo 1)"
+    if [[ "$pane_dead" == "1" ]]; then
+      tmux respawn-window -k -t "$window_target" "$cmd"
+      log_note "respawned dead heartbeat window for $name"
+    fi
+    return
+  fi
+
+  tmux new-window -d -t "$name" -n heartbeat "$cmd"
+  log_note "started heartbeat window for $name"
+}
+
+sync_summary_heartbeat() {
+  local freshest
+  freshest="$(find "$HEARTBEAT_DIR" -maxdepth 1 -type f -name '*.md' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
+  if [[ -z "$freshest" || ! -f "$freshest" ]]; then
+    return
+  fi
+  cp "$freshest" "$HEARTBEAT"
+  if [[ -x "$BOARD_RENDER" ]]; then
+    "$BOARD_RENDER" >/dev/null 2>&1 || true
+  fi
+}
+
 read_next_task() {
   local next_output
   next_output="$("$REPO_ROOT/.ai/bin/ai-next-task")"
@@ -59,6 +168,160 @@ read_next_task() {
   if [[ -z "${NEXT_TASK:-}" ]]; then
     NEXT_TASK="declare_magic_hour"
   fi
+}
+
+load_task_context() {
+  local output
+  TASK_DEFINITION_OF_DONE=""
+  TASK_NEXT_ACTION=""
+  TASK_EXPECTED_ARTIFACT=""
+  TASK_VALIDATION_RULE=""
+  TASK_BLOCKER="none"
+  TASK_STAGE_REACHED="none"
+  TASK_MISSING_SIGNALS="none"
+  TASK_RECOMMENDED_NEXT_ACTION="none"
+  TASK_ASSIGNED_WORKER="none"
+  TASK_LATEST_ARTIFACT="none"
+  TASK_LATEST_VALIDATION_RESULT="pending"
+  TASK_LATEST_VALIDATION_ARTIFACT="none"
+  TASK_LATEST_REVIEW_ARTIFACT="none"
+  TASK_LATEST_REVIEW_RESULT="pending"
+  TASK_PROGRESS_STATE="unknown"
+  TASK_LAST_UPDATE=""
+
+  if [[ "$NEXT_TASK" == "declare_magic_hour" || ! -x "$TASK_STATUS_RUNNER" ]]; then
+    return
+  fi
+  if ! output="$(AI_WORKSTREAM="$NEXT_TASK" "$TASK_STATUS_RUNNER" 2>/dev/null)"; then
+    return
+  fi
+  TASK_DEFINITION_OF_DONE="$(printf '%s\n' "$output" | awk -F= '/^definition_of_done=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_NEXT_ACTION="$(printf '%s\n' "$output" | awk -F= '/^next_action=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_EXPECTED_ARTIFACT="$(printf '%s\n' "$output" | awk -F= '/^expected_artifact=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_VALIDATION_RULE="$(printf '%s\n' "$output" | awk -F= '/^validation_rule=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_BLOCKER="$(printf '%s\n' "$output" | awk -F= '/^blocker=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_STAGE_REACHED="$(printf '%s\n' "$output" | awk -F= '/^stage_reached=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_MISSING_SIGNALS="$(printf '%s\n' "$output" | awk -F= '/^missing_signals=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_RECOMMENDED_NEXT_ACTION="$(printf '%s\n' "$output" | awk -F= '/^recommended_next_action=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_ASSIGNED_WORKER="$(printf '%s\n' "$output" | awk -F= '/^assigned_worker=/{print $2; exit}')"
+  TASK_LATEST_ARTIFACT="$(printf '%s\n' "$output" | awk -F= '/^latest_artifact=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_LATEST_VALIDATION_RESULT="$(printf '%s\n' "$output" | awk -F= '/^latest_validation_result=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_LATEST_VALIDATION_ARTIFACT="$(printf '%s\n' "$output" | awk -F= '/^latest_validation_artifact=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_LATEST_REVIEW_ARTIFACT="$(printf '%s\n' "$output" | awk -F= '/^latest_review_artifact=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_LATEST_REVIEW_RESULT="$(printf '%s\n' "$output" | awk -F= '/^latest_review_result=/{print substr($0, index($0, "=") + 1); exit}')"
+  TASK_PROGRESS_STATE="$(printf '%s\n' "$output" | awk -F= '/^progress_state=/{print $2; exit}')"
+  TASK_LAST_UPDATE="$(printf '%s\n' "$output" | awk -F= '/^last_update=/{print substr($0, index($0, "=") + 1); exit}')"
+}
+
+update_task_context() {
+  local env_cmd
+  if [[ "$NEXT_TASK" == "declare_magic_hour" || ! -x "$TASK_UPDATE_RUNNER" ]]; then
+    return
+  fi
+  env_cmd=(env "AI_WORKSTREAM=$NEXT_TASK")
+  [[ "${AI_DEFINITION_OF_DONE+x}" ]] && env_cmd+=("AI_DEFINITION_OF_DONE=$AI_DEFINITION_OF_DONE")
+  [[ "${AI_NEXT_ACTION+x}" ]] && env_cmd+=("AI_NEXT_ACTION=$AI_NEXT_ACTION")
+  [[ "${AI_EXPECTED_ARTIFACT+x}" ]] && env_cmd+=("AI_EXPECTED_ARTIFACT=$AI_EXPECTED_ARTIFACT")
+  [[ "${AI_VALIDATION_RULE+x}" ]] && env_cmd+=("AI_VALIDATION_RULE=$AI_VALIDATION_RULE")
+  [[ "${AI_BLOCKER+x}" ]] && env_cmd+=("AI_BLOCKER=$AI_BLOCKER")
+  [[ "${AI_STAGE_REACHED+x}" ]] && env_cmd+=("AI_STAGE_REACHED=$AI_STAGE_REACHED")
+  [[ "${AI_MISSING_SIGNALS+x}" ]] && env_cmd+=("AI_MISSING_SIGNALS=$AI_MISSING_SIGNALS")
+  [[ "${AI_RECOMMENDED_NEXT_ACTION+x}" ]] && env_cmd+=("AI_RECOMMENDED_NEXT_ACTION=$AI_RECOMMENDED_NEXT_ACTION")
+  [[ "${AI_ASSIGNED_WORKER+x}" ]] && env_cmd+=("AI_ASSIGNED_WORKER=$AI_ASSIGNED_WORKER")
+  [[ "${AI_LATEST_ARTIFACT+x}" ]] && env_cmd+=("AI_LATEST_ARTIFACT=$AI_LATEST_ARTIFACT")
+  [[ "${AI_LATEST_VALIDATION_RESULT+x}" ]] && env_cmd+=("AI_LATEST_VALIDATION_RESULT=$AI_LATEST_VALIDATION_RESULT")
+  [[ "${AI_LATEST_VALIDATION_ARTIFACT+x}" ]] && env_cmd+=("AI_LATEST_VALIDATION_ARTIFACT=$AI_LATEST_VALIDATION_ARTIFACT")
+  [[ "${AI_LATEST_REVIEW_ARTIFACT+x}" ]] && env_cmd+=("AI_LATEST_REVIEW_ARTIFACT=$AI_LATEST_REVIEW_ARTIFACT")
+  [[ "${AI_LATEST_REVIEW_RESULT+x}" ]] && env_cmd+=("AI_LATEST_REVIEW_RESULT=$AI_LATEST_REVIEW_RESULT")
+  [[ "${AI_PROGRESS_STATE+x}" ]] && env_cmd+=("AI_PROGRESS_STATE=$AI_PROGRESS_STATE")
+  "${env_cmd[@]}" "$TASK_UPDATE_RUNNER" >/dev/null
+  unset AI_DEFINITION_OF_DONE AI_NEXT_ACTION AI_EXPECTED_ARTIFACT AI_VALIDATION_RULE AI_BLOCKER AI_STAGE_REACHED AI_MISSING_SIGNALS AI_RECOMMENDED_NEXT_ACTION AI_ASSIGNED_WORKER AI_LATEST_ARTIFACT AI_LATEST_VALIDATION_RESULT AI_LATEST_VALIDATION_ARTIFACT AI_LATEST_REVIEW_ARTIFACT AI_LATEST_REVIEW_RESULT AI_PROGRESS_STATE || true
+  load_task_context
+}
+
+choose_idle_shell_worker() {
+  local worker_output worker
+  if [[ ! -x "$WORKER_STATUS_RUNNER" ]]; then
+    return
+  fi
+  worker_output="$("$WORKER_STATUS_RUNNER" 2>/dev/null || true)"
+  for worker in ops qwen codex gemini; do
+    if printf '%s\n' "$worker_output" | awk -v worker="$worker" '
+      $0 ~ "^worker=" worker " " {
+        state=""; cmd=""
+        for (i = 1; i <= NF; i++) {
+          if ($i ~ /^worker_state=/) { state=$i; sub(/^worker_state=/, "", state) }
+          if ($i ~ /^cmd=/) { cmd=$i; sub(/^cmd=/, "", cmd) }
+        }
+        if (state == "idle" && (cmd == "bash" || cmd == "sh" || cmd == "zsh" || cmd == "fish")) {
+          found=1
+        }
+      }
+      END { exit(found ? 0 : 1) }
+    '; then
+      printf '%s\n' "$worker"
+      return
+    fi
+  done
+}
+
+ensure_task_contract() {
+  local selected_worker
+  if [[ "$NEXT_TASK" == "declare_magic_hour" ]]; then
+    return
+  fi
+  load_task_context
+  if [[ -z "$TASK_NEXT_ACTION" || "$TASK_NEXT_ACTION" == "none" ]]; then
+    AI_NEXT_ACTION="manual: write a one-session next action and expected artifact for $NEXT_TASK in .ai/TASK_OUTCOMES.tsv" \
+    AI_PROGRESS_STATE="idle_without_assignment" \
+    update_task_context
+    log_note "created fallback next action for $NEXT_TASK because it was missing"
+  fi
+  if [[ -z "$TASK_ASSIGNED_WORKER" || "$TASK_ASSIGNED_WORKER" == "none" ]]; then
+    selected_worker="$(choose_idle_shell_worker || true)"
+    if [[ -n "$selected_worker" ]]; then
+      AI_ASSIGNED_WORKER="$selected_worker" AI_PROGRESS_STATE="assigned" update_task_context
+      log_note "assigned worker $selected_worker to $NEXT_TASK"
+    else
+      AI_PROGRESS_STATE="idle_without_assignment" update_task_context
+      log_note "no idle worker available for $NEXT_TASK assignment"
+    fi
+  fi
+}
+
+extract_control_value() {
+  local key="$1"
+  printf '%s\n' "$CONTROL_OUTPUT" | awk -F= -v key="$key" '$1 == key { print substr($0, index($0, "=") + 1); exit }'
+}
+
+refresh_board_if_needed() {
+  local board_sync
+  if [[ ! -x "$BOARD_RENDER" || ! -x "$CONTROL_STATUS_RUNNER" ]]; then
+    return
+  fi
+  CONTROL_OUTPUT="$("$CONTROL_STATUS_RUNNER")"
+  board_sync="$(extract_control_value board_sync)"
+  if [[ "$board_sync" != "out_of_sync" ]]; then
+    return
+  fi
+  if "$BOARD_RENDER" >/dev/null 2>&1; then
+    log_note "rerendered BIG_BOARD.md after detecting heartbeat/board mismatch"
+  else
+    log_note "failed to rerender BIG_BOARD.md after heartbeat/board mismatch"
+  fi
+  CONTROL_OUTPUT="$("$CONTROL_STATUS_RUNNER")"
+}
+
+announce_assignment() {
+  local message
+  if [[ "$NEXT_TASK" == "declare_magic_hour" ]]; then
+    message="Supervisor assignment: no RED/YELLOW work remains; declare magic hour"
+  else
+    message="Supervisor assignment: [$NEXT_STATUS] $NEXT_TASK :: ${TASK_NEXT_ACTION:-no_next_action}"
+  fi
+  for session_name in "${SESSIONS[@]}"; do
+    tmux display-message -t "$session_name" "$message" 2>/dev/null || true
+  done
 }
 
 maybe_run_magic_hour() {
@@ -108,23 +371,189 @@ handle_qwen_review_gap() {
   fi
 }
 
-nudge_session_if_idle() {
-  local name="$1"
-  local now activity age pane_cmd
-  now="$(date +%s)"
-  activity="$(tmux display-message -p -t "$name" '#{session_activity}' 2>/dev/null || echo 0)"
-  pane_cmd="$(tmux display-message -p -t "$name:0.0" '#{pane_current_command}' 2>/dev/null || echo unknown)"
-  age=$(( now - activity ))
-
-  if (( age < IDLE_SECONDS )); then
+assign_current_task() {
+  local pane_cmd exec_cmd
+  if [[ "$NEXT_TASK" == "declare_magic_hour" ]]; then
+    return
+  fi
+  load_task_context
+  if [[ -z "$TASK_ASSIGNED_WORKER" || "$TASK_ASSIGNED_WORKER" == "none" ]]; then
     return
   fi
 
-  tmux display-message -t "$name" "Supervisor nudge: reorient to [$NEXT_STATUS] $NEXT_TASK and run .ai/bin/ai-status"
-  if [[ "$pane_cmd" == "bash" || "$pane_cmd" == "sh" ]]; then
-    tmux send-keys -t "$name:0.0" "cd '$REPO_ROOT' && .ai/bin/ai-status && .ai/bin/ai-watchdog || true" C-m
+  tmux display-message -t "$TASK_ASSIGNED_WORKER" "Outcome assignment: [$NEXT_STATUS] $NEXT_TASK :: ${TASK_NEXT_ACTION:-no_next_action}" 2>/dev/null || true
+  if [[ "$TASK_LATEST_ARTIFACT" != "none" && "$TASK_LATEST_VALIDATION_RESULT" == pass* ]]; then
+    return
   fi
-  log_note "nudged idle session $name toward [$NEXT_STATUS] $NEXT_TASK"
+
+  pane_cmd="$(tmux display-message -p -t "$TASK_ASSIGNED_WORKER:0.0" '#{pane_current_command}' 2>/dev/null || echo unknown)"
+  if [[ "$TASK_NEXT_ACTION" == cmd:* ]] && [[ "$pane_cmd" == "bash" || "$pane_cmd" == "sh" || "$pane_cmd" == "zsh" || "$pane_cmd" == "fish" ]]; then
+    exec_cmd="${TASK_NEXT_ACTION#cmd: }"
+    tmux send-keys -t "$TASK_ASSIGNED_WORKER:0.0" "cd '$REPO_ROOT' && mkdir -p '$AI_DIR/proofs' '$VALIDATION_DIR' && $exec_cmd" C-m
+    AI_PROGRESS_STATE="progressing" update_task_context
+    log_note "assigned concrete action to $TASK_ASSIGNED_WORKER for $NEXT_TASK action=${TASK_NEXT_ACTION}"
+  elif [[ "$TASK_PROGRESS_STATE" == "idle_without_assignment" || "$TASK_PROGRESS_STATE" == "unknown" ]]; then
+    AI_PROGRESS_STATE="assigned" update_task_context
+    log_note "recorded explicit manual assignment for $TASK_ASSIGNED_WORKER on $NEXT_TASK action=${TASK_NEXT_ACTION}"
+  fi
+}
+
+validate_current_task() {
+  local validation_output
+  if [[ "$NEXT_TASK" == "declare_magic_hour" ]]; then
+    return
+  fi
+  load_task_context
+  if [[ -n "$TASK_EXPECTED_ARTIFACT" && "$TASK_EXPECTED_ARTIFACT" != "none" && -f "$REPO_ROOT/$TASK_EXPECTED_ARTIFACT" ]]; then
+    if [[ "$TASK_LATEST_ARTIFACT" != "$TASK_EXPECTED_ARTIFACT" ]]; then
+      AI_LATEST_ARTIFACT="$TASK_EXPECTED_ARTIFACT" AI_PROGRESS_STATE="artifact_recorded" update_task_context
+      log_note "recorded task artifact for $NEXT_TASK artifact=$TASK_EXPECTED_ARTIFACT"
+    fi
+  fi
+  load_task_context
+  if [[ "$TASK_LATEST_ARTIFACT" == "none" || ! -x "$TASK_VALIDATE_RUNNER" ]]; then
+    return
+  fi
+  if validation_output="$(AI_WORKSTREAM="$NEXT_TASK" "$TASK_VALIDATE_RUNNER" 2>&1)"; then
+    log_note "validation passed for $NEXT_TASK $validation_output"
+  else
+    log_note "validation failed for $NEXT_TASK $validation_output"
+  fi
+  load_task_context
+}
+
+restart_session() {
+  local name="$1"
+  tmux kill-session -t "$name" 2>/dev/null || true
+  log_note "killed stale session $name before clean restart"
+  ensure_session "$name"
+  ensure_heartbeat_window "$name"
+}
+
+write_recovery_status() {
+  local status="$1"
+  local detail="$2"
+  {
+    printf '# Recovery Status\n\n'
+    printf -- '- Last update: %s\n' "$(date '+%Y-%m-%d %H:%M:%S %Z')"
+    printf -- '- Recovery status: %s\n' "$status"
+    printf -- '- Recovery detail: %s\n' "$detail"
+  } > "$RECOVERY_STATUS"
+}
+
+record_worker_states() {
+  local output="$1"
+  local target_name="$2"
+  local line name state
+  while IFS= read -r line; do
+    [[ "$line" == worker=* ]] || continue
+    name="$(printf '%s\n' "$line" | awk '{for (i=1;i<=NF;i++) if ($i ~ /^worker=/) {sub(/^worker=/,"",$i); print $i; exit}}')"
+    state="$(printf '%s\n' "$line" | awk '{for (i=1;i<=NF;i++) if ($i ~ /^worker_state=/) {sub(/^worker_state=/,"",$i); print $i; exit}}')"
+    if [[ "$target_name" == "pre" ]]; then
+      PRE_WORKER_STATE["$name"]="$state"
+    else
+      POST_WORKER_STATE["$name"]="$state"
+    fi
+  done <<< "$output"
+}
+
+detect_recovery_transitions() {
+  local name before after
+  RECOVERY_TRANSITIONS=()
+  for name in "${SESSIONS[@]}"; do
+    before="${PRE_WORKER_STATE[$name]:-unknown}"
+    after="${POST_WORKER_STATE[$name]:-unknown}"
+    if [[ "$before" =~ ^(dead|stuck)$ && "$after" =~ ^(active|idle)$ ]]; then
+      RECOVERY_TRANSITIONS+=("$name:$before->$after")
+    fi
+  done
+}
+
+verify_recovery_pipeline() {
+  local detail control_output board_sync worker_status
+  detail="$(IFS=', '; printf '%s' "${RECOVERY_TRANSITIONS[*]}")"
+  write_recovery_status "pending" "awaiting ai-status/ai-dashboard/board-sync verification after recovery: $detail"
+
+  if [[ -x "$STATUS_RUNNER" ]]; then
+    "$STATUS_RUNNER" >/dev/null 2>&1 || true
+  fi
+  if [[ -x "$DASHBOARD_RUNNER" ]]; then
+    "$DASHBOARD_RUNNER" >/dev/null 2>&1 || true
+  fi
+  if [[ -x "$BOARD_RENDER" ]]; then
+    "$BOARD_RENDER" >/dev/null 2>&1 || true
+  fi
+
+  control_output="$("$CONTROL_STATUS_RUNNER")"
+  board_sync="$(printf '%s\n' "$control_output" | awk -F= '/^board_sync=/{print $2; exit}')"
+  worker_status="$(printf '%s\n' "$control_output" | awk -F= '/^worker_liveness_status=/{print $2; exit}')"
+
+  if [[ "$board_sync" == "synced" && ! "$worker_status" =~ ^(dead_workers|stuck_workers)$ ]]; then
+    write_recovery_status "verified" "post-recovery ai-status, ai-dashboard, and board-sync verification passed for: $detail"
+    log_note "verified recovered workers after status/dashboard/board-sync pass ($detail)"
+  else
+    write_recovery_status "pending" "post-recovery verification failed for $detail board_sync=$board_sync worker_liveness=$worker_status"
+    log_note "recovery verification still pending after status/dashboard/board-sync pass ($detail board_sync=$board_sync worker_liveness=$worker_status)"
+  fi
+}
+
+heal_workers() {
+  local worker_output post_worker_output line name state heartbeat recovery attached activity
+  if [[ ! -x "$WORKER_STATUS_RUNNER" ]]; then
+    return
+  fi
+
+  worker_output="$("$WORKER_STATUS_RUNNER" 2>/dev/null || true)"
+  record_worker_states "$worker_output" pre
+  while IFS= read -r line; do
+    [[ "$line" == worker=* ]] || continue
+    name="$(printf '%s\n' "$line" | awk '{for (i=1;i<=NF;i++) if ($i ~ /^worker=/) {sub(/^worker=/,"",$i); print $i; exit}}')"
+    state="$(printf '%s\n' "$line" | awk '{for (i=1;i<=NF;i++) if ($i ~ /^worker_state=/) {sub(/^worker_state=/,"",$i); print $i; exit}}')"
+    heartbeat="$(printf '%s\n' "$line" | awk '{for (i=1;i<=NF;i++) if ($i ~ /^heartbeat=/) {sub(/^heartbeat=/,"",$i); print $i; exit}}')"
+    recovery="$(printf '%s\n' "$line" | awk '{for (i=1;i<=NF;i++) if ($i ~ /^recovery=/) {sub(/^recovery=/,"",$i); print $i; exit}}')"
+    attached="$(printf '%s\n' "$line" | awk '{for (i=1;i<=NF;i++) if ($i ~ /^attached=/) {sub(/^attached=/,"",$i); print $i; exit}}')"
+    activity="$(printf '%s\n' "$line" | awk '{for (i=1;i<=NF;i++) if ($i ~ /^activity_age_seconds=/) {sub(/^activity_age_seconds=/,"",$i); print $i; exit}}')"
+
+    case "$state" in
+      dead)
+        restart_session "$name"
+        ;;
+      idle)
+        if [[ "$heartbeat" != "fresh" ]]; then
+          ensure_heartbeat_window "$name"
+          tmux respawn-window -k -t "$name:heartbeat" "$(heartbeat_window_command "$name")"
+          log_note "restarted stale heartbeat sidecar for idle worker $name"
+        fi
+        ;;
+      stuck)
+        if [[ "$attached" == "0" && "$activity" =~ ^[0-9]+$ ]] && (( activity > STUCK_RESTART_SECONDS )); then
+          restart_session "$name"
+          log_note "restarted unattached stuck worker $name after ${activity}s of inactivity"
+        elif [[ "$heartbeat" != "fresh" ]]; then
+          ensure_heartbeat_window "$name"
+          tmux respawn-window -k -t "$name:heartbeat" "$(heartbeat_window_command "$name")"
+          log_note "restarted heartbeat sidecar for stuck worker $name"
+        fi
+        ;;
+      active)
+        if [[ "$heartbeat" != "fresh" && "$recovery" == "restart_heartbeat" ]]; then
+          ensure_heartbeat_window "$name"
+          tmux respawn-window -k -t "$name:heartbeat" "$(heartbeat_window_command "$name")"
+          log_note "restarted missing or stale heartbeat sidecar for active worker $name"
+        fi
+        ;;
+    esac
+  done <<< "$worker_output"
+
+  sync_summary_heartbeat
+  post_worker_output="$("$WORKER_STATUS_RUNNER" 2>/dev/null || true)"
+  record_worker_states "$post_worker_output" post
+  detect_recovery_transitions
+  if ((${#RECOVERY_TRANSITIONS[@]} > 0)); then
+    verify_recovery_pipeline
+  else
+    write_recovery_status "clear" "no_dead_or_stuck_worker_transition_detected_this_run"
+  fi
 }
 
 main() {
@@ -134,17 +563,61 @@ main() {
   fi
 
   read_next_task
+  ensure_task_contract
+  refresh_board_if_needed
 
   for session_name in "${SESSIONS[@]}"; do
     ensure_session "$session_name"
+    ensure_heartbeat_window "$session_name"
   done
 
-  for session_name in "${SESSIONS[@]}"; do
-    nudge_session_if_idle "$session_name"
-  done
+  heal_workers
+  load_task_context
+
+  announce_assignment
+  assign_current_task
+  validate_current_task
 
   handle_qwen_review_gap
   maybe_run_magic_hour
+
+  if [[ -x "$CONTROL_STATUS_RUNNER" ]]; then
+    CONTROL_OUTPUT="$("$CONTROL_STATUS_RUNNER")"
+  else
+    CONTROL_OUTPUT=""
+  fi
+  CONTROL_OVERALL="$(extract_control_value overall_status)"
+  CONTROL_REASON="$(extract_control_value plain_reason)"
+  CONTROL_HEARTBEAT_STATUS="$(extract_control_value heartbeat_status)"
+  CONTROL_ASSIGNED_TASK="$(extract_control_value assigned_task)"
+  CONTROL_ASSIGNED_COLOR="$(extract_control_value assigned_color)"
+  CONTROL_TARGET_STATUS="$(extract_control_value heartbeat_target_status)"
+  CONTROL_BOARD_SYNC="$(extract_control_value board_sync)"
+  CONTROL_REVIEW_GAP="$(extract_control_value review_gap_status)"
+  CONTROL_REVIEW_DETAIL="$(extract_control_value review_gap_detail)"
+  CONTROL_RECOVERY_STATUS="$(extract_control_value recovery_status)"
+  CONTROL_RECOVERY_DETAIL="$(extract_control_value recovery_detail)"
+  CONTROL_WORKER_STATUS="$(extract_control_value worker_liveness_status)"
+  CONTROL_WORKER_REASON="$(extract_control_value worker_liveness_reason)"
+  CONTROL_TASK_NEXT_ACTION="$(extract_control_value task_next_action)"
+  CONTROL_TASK_ASSIGNED_WORKER="$(extract_control_value task_assigned_worker)"
+  CONTROL_TASK_PROGRESS="$(extract_control_value task_progress_state)"
+  CONTROL_TASK_ARTIFACT="$(extract_control_value task_latest_artifact)"
+  CONTROL_TASK_VALIDATION="$(extract_control_value task_latest_validation_result)"
+  CONTROL_TASK_BLOCKER="$(extract_control_value task_blocker)"
+
+  if [[ "$CONTROL_OVERALL" == "idle_risk" ]]; then
+    log_note "idle risk detected: $CONTROL_REASON assigned=[$CONTROL_ASSIGNED_COLOR] $CONTROL_ASSIGNED_TASK"
+  fi
+  if [[ "$CONTROL_BOARD_SYNC" == "out_of_sync" ]]; then
+    log_note "board remains out of sync after supervisor rerender attempt"
+  fi
+  if [[ "$CONTROL_TARGET_STATUS" == "missing" || "$CONTROL_TARGET_STATUS" == "drifted" ]]; then
+    log_note "active target issue: $CONTROL_REASON assigned=[$CONTROL_ASSIGNED_COLOR] $CONTROL_ASSIGNED_TASK"
+  fi
+  if [[ "$CONTROL_RECOVERY_STATUS" == "pending" ]]; then
+    log_note "recovery verification pending: $CONTROL_RECOVERY_DETAIL"
+  fi
 
   {
     printf '# Supervisor Status\n\n'
@@ -152,9 +625,26 @@ main() {
     printf -- '- Idle threshold seconds: %s\n' "$IDLE_SECONDS"
     printf -- '- Next task: %s\n' "$NEXT_TASK"
     printf -- '- Next task color: %s\n' "$NEXT_STATUS"
+    printf -- '- Control status: %s\n' "${CONTROL_OVERALL:-unknown}"
+    printf -- '- Control reason: %s\n' "${CONTROL_REASON:-unknown}"
+    printf -- '- Assigned task: %s\n' "${CONTROL_ASSIGNED_TASK:-unknown}"
+    printf -- '- Assigned task color: %s\n' "${CONTROL_ASSIGNED_COLOR:-unknown}"
+    printf -- '- Worker heartbeat status: %s\n' "${CONTROL_HEARTBEAT_STATUS:-unknown}"
+    printf -- '- Worker liveness: %s\n' "${CONTROL_WORKER_STATUS:-unknown}"
+    printf -- '- Worker liveness reason: %s\n' "${CONTROL_WORKER_REASON:-unknown}"
+    printf -- '- Active target status: %s\n' "${CONTROL_TARGET_STATUS:-unknown}"
+    printf -- '- Board sync: %s\n' "${CONTROL_BOARD_SYNC:-unknown}"
+    printf -- '- Task next action: %s\n' "${CONTROL_TASK_NEXT_ACTION:-none}"
+    printf -- '- Task assigned worker: %s\n' "${CONTROL_TASK_ASSIGNED_WORKER:-none}"
+    printf -- '- Task progress: %s\n' "${CONTROL_TASK_PROGRESS:-unknown}"
+    printf -- '- Task latest artifact: %s\n' "${CONTROL_TASK_ARTIFACT:-none}"
+    printf -- '- Task latest validation: %s\n' "${CONTROL_TASK_VALIDATION:-pending}"
+    printf -- '- Task blocker: %s\n' "${CONTROL_TASK_BLOCKER:-none}"
+    printf -- '- Recovery verification: %s\n' "${CONTROL_RECOVERY_STATUS:-unknown}"
+    printf -- '- Recovery detail: %s\n' "${CONTROL_RECOVERY_DETAIL:-unknown}"
     printf -- '- Managed sessions: %s\n' "${SESSIONS[*]}"
-    printf -- '- Qwen review gap: %s\n' "${REVIEW_GAP_STATUS:-unknown}"
-    printf -- '- Qwen review detail: %s\n' "${REVIEW_GAP_DETAIL:-unknown}"
+    printf -- '- Qwen review gap: %s\n' "${CONTROL_REVIEW_GAP:-${REVIEW_GAP_STATUS:-unknown}}"
+    printf -- '- Qwen review detail: %s\n' "${CONTROL_REVIEW_DETAIL:-${REVIEW_GAP_DETAIL:-unknown}}"
   } > "$SUPERVISOR_STATUS"
 }
 

@@ -9,8 +9,8 @@ Walk the project from the first independent test through the current integrated 
 Run:
 
 ```bash
-/home/daniel/GlassesAI/scanner-api/.venv/bin/python \
-  /home/daniel/GlassesAI/scanner-api/smoke_test.py
+cd <repo-root>/scanner-api
+.venv/bin/python smoke_test.py
 ```
 
 This confirms the scanner imports, optional dependencies, and preprocessing path are alive.
@@ -20,10 +20,10 @@ This confirms the scanner imports, optional dependencies, and preprocessing path
 Run:
 
 ```bash
-/home/daniel/GlassesAI/scanner-api/.venv/bin/python \
-  /home/daniel/GlassesAI/scanner-api/scan_file.py \
-  /home/daniel/Downloads/IMG_3754.JPG \
-  --dump-crops /home/daniel/GlassesAI/scanner-api/debug-crops
+cd <repo-root>/scanner-api
+.venv/bin/python scan_file.py \
+  "../Test Photos/IMG_3810.jpg" \
+  --dump-crops ./debug-crops
 ```
 
 This confirms local image decode, crop proposal, barcode decode attempts, and structured scanner output.
@@ -33,8 +33,8 @@ This confirms local image decode, crop proposal, barcode decode attempts, and st
 Run:
 
 ```bash
-/home/daniel/GlassesAI/scanner-api/.venv/bin/python \
-  /home/daniel/GlassesAI/scanner-api/handoff_smoke_test.py
+cd <repo-root>/scanner-api
+.venv/bin/python handoff_smoke_test.py
 ```
 
 This confirms the bridge-facing `POST /scan-handoff` contract.
@@ -44,7 +44,8 @@ This confirms the bridge-facing `POST /scan-handoff` contract.
 Run:
 
 ```bash
-PYTHONPATH=/home/daniel/GlassesAI/bridge python3 - <<'PY'
+cd <repo-root>
+PYTHONPATH=bridge python3 - <<'PY'
 import llm_bridge
 from llm_bridge import bigdata_protocol, media_fetch, scanner_client, transfer_mode
 print('imports_ok', bool(llm_bridge), bool(bigdata_protocol), bool(media_fetch), bool(scanner_client), bool(transfer_mode))
@@ -58,9 +59,8 @@ This confirms the bridge package is importable and its modules are wired.
 Run:
 
 ```bash
-PYTHONPATH=/home/daniel/GlassesAI \
-  /home/daniel/GlassesAI/scanner-api/.venv/bin/python \
-  /home/daniel/GlassesAI/e2e_smoke_test.py
+cd <repo-root>
+PYTHONPATH=. scanner-api/.venv/bin/python e2e_smoke_test.py
 ```
 
 This fixture-based path proves:
@@ -75,18 +75,15 @@ This fixture-based path proves:
 Run:
 
 ```bash
-/home/daniel/GlassesAI/scanner-api/.venv/bin/ruff check \
-  /home/daniel/GlassesAI/scanner-api \
-  /home/daniel/GlassesAI/bridge/llm_bridge
+cd <repo-root>
+scanner-api/.venv/bin/ruff check scanner-api bridge/llm_bridge
 ```
 
 Then:
 
 ```bash
-PYTHONPATH=/home/daniel/GlassesAI \
-  /home/daniel/GlassesAI/scanner-api/.venv/bin/mypy \
-  /home/daniel/GlassesAI/scanner-api \
-  /home/daniel/GlassesAI/bridge/llm_bridge
+cd <repo-root>
+PYTHONPATH=. scanner-api/.venv/bin/mypy scanner-api bridge/llm_bridge
 ```
 
 ## Current Interpretation

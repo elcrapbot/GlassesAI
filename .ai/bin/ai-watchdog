@@ -8,6 +8,38 @@ HEARTBEAT="$AI_DIR/HEARTBEAT.md"
 EXECUTION_BOARD="$AI_DIR/EXECUTION_BOARD.md"
 MAGIC_HOUR="$AI_DIR/MAGIC_HOUR.md"
 REVIEW_GAP_CHECK="$AI_DIR/bin/ai-review-gap"
+CONTROL_STATUS="$AI_DIR/bin/ai-control-status"
+
+if [[ -x "$CONTROL_STATUS" ]]; then
+  control_output="$("$CONTROL_STATUS")"
+  overall_status="$(printf '%s\n' "$control_output" | awk -F= '/^overall_status=/{print $2}')"
+  plain_reason="$(printf '%s\n' "$control_output" | awk -F= '/^plain_reason=/{print substr($0, index($0, "=") + 1)}')"
+  assigned_task="$(printf '%s\n' "$control_output" | awk -F= '/^assigned_task=/{print substr($0, index($0, "=") + 1)}')"
+  assigned_color="$(printf '%s\n' "$control_output" | awk -F= '/^assigned_color=/{print $2}')"
+  heartbeat_status="$(printf '%s\n' "$control_output" | awk -F= '/^heartbeat_status=/{print $2}')"
+  worker_liveness_status="$(printf '%s\n' "$control_output" | awk -F= '/^worker_liveness_status=/{print $2}')"
+  worker_liveness_reason="$(printf '%s\n' "$control_output" | awk -F= '/^worker_liveness_reason=/{print substr($0, index($0, "=") + 1)}')"
+  review_gap_status="$(printf '%s\n' "$control_output" | awk -F= '/^review_gap_status=/{print $2}')"
+  task_next_action="$(printf '%s\n' "$control_output" | awk -F= '/^task_next_action=/{print substr($0, index($0, "=") + 1)}')"
+  task_assigned_worker="$(printf '%s\n' "$control_output" | awk -F= '/^task_assigned_worker=/{print $2}')"
+  task_progress_state="$(printf '%s\n' "$control_output" | awk -F= '/^task_progress_state=/{print $2}')"
+  task_latest_artifact="$(printf '%s\n' "$control_output" | awk -F= '/^task_latest_artifact=/{print substr($0, index($0, "=") + 1)}')"
+  task_stage_reached="$(printf '%s\n' "$control_output" | awk -F= '/^task_stage_reached=/{print substr($0, index($0, "=") + 1)}')"
+  task_missing_signals="$(printf '%s\n' "$control_output" | awk -F= '/^task_missing_signals=/{print substr($0, index($0, "=") + 1)}')"
+  task_latest_validation_result="$(printf '%s\n' "$control_output" | awk -F= '/^task_latest_validation_result=/{print substr($0, index($0, "=") + 1)}')"
+  task_blocker="$(printf '%s\n' "$control_output" | awk -F= '/^task_blocker=/{print substr($0, index($0, "=") + 1)}')"
+  task_recommended_next_action="$(printf '%s\n' "$control_output" | awk -F= '/^task_recommended_next_action=/{print substr($0, index($0, "=") + 1)}')"
+  if [[ "$overall_status" != "on_track" && "$overall_status" != "magic_hour" ]]; then
+    echo "status=at_risk reason=$plain_reason assigned_color=${assigned_color:-none} assigned_task=${assigned_task:-none} next_action=${task_next_action:-none} assigned_worker=${task_assigned_worker:-none} progress=${task_progress_state:-unknown} artifact=${task_latest_artifact:-none} stage=${task_stage_reached:-none} missing_signals=${task_missing_signals:-none} validation=${task_latest_validation_result:-pending} blocker=${task_blocker:-none} recommended_next_action=${task_recommended_next_action:-none} heartbeat_status=${heartbeat_status:-unknown} worker_liveness=${worker_liveness_status:-unknown} worker_reason=${worker_liveness_reason:-unknown} review_gap=${review_gap_status:-unknown}"
+    exit 1
+  fi
+  if [[ "$overall_status" == "magic_hour" ]]; then
+    echo "status=on_track reason=$plain_reason assigned_task=${assigned_task:-none} progress=${task_progress_state:-unknown}"
+    exit 0
+  fi
+  echo "status=on_track reason=$plain_reason assigned_color=${assigned_color:-none} assigned_task=${assigned_task:-none} next_action=${task_next_action:-none} assigned_worker=${task_assigned_worker:-none} progress=${task_progress_state:-unknown} artifact=${task_latest_artifact:-none} stage=${task_stage_reached:-none} missing_signals=${task_missing_signals:-none} validation=${task_latest_validation_result:-pending} blocker=${task_blocker:-none} recommended_next_action=${task_recommended_next_action:-none} heartbeat_status=${heartbeat_status:-unknown} worker_liveness=${worker_liveness_status:-unknown} worker_reason=${worker_liveness_reason:-unknown} review_gap=${review_gap_status:-unknown}"
+  exit 0
+fi
 
 if [[ ! -f "$HEARTBEAT" ]]; then
   echo "status=at_risk reason=missing_heartbeat"

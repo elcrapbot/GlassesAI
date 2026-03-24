@@ -10,7 +10,7 @@ Use this as the phone-side reference before accepting a persisted approval.
 
 ### 1. AI Supervisor
 
-- Prefix: `["/home/daniel/GlassesAI/.ai/bin/ai-supervisor"]`
+- Prefix: `["<repo-root>/.ai/bin/ai-supervisor"]`
 - Why:
   - lets the timed supervisor manage and nudge live tmux sessions
   - required for the 15-minute autonomous wake-up loop
@@ -28,7 +28,7 @@ Use this as the phone-side reference before accepting a persisted approval.
 
 ### 3. Qwen review runner
 
-- Prefix: `["bash","/home/daniel/GlassesAI/.ai/bin/qwen_review.sh"]`
+- Prefix: `["bash","<repo-root>/.ai/bin/qwen_review.sh"]`
 - Why:
   - lets Codex trigger full Qwen repo reviews
   - required for trailing audit enforcement
@@ -37,7 +37,7 @@ Use this as the phone-side reference before accepting a persisted approval.
 
 ### 4. Gemini multimodal review runner
 
-- Prefix: `["node","/home/daniel/GlassesAI/.ai/bin/gemini_codeassist_multimodal_review.mjs"]`
+- Prefix: `["node","<repo-root>/.ai/bin/gemini_codeassist_multimodal_review.mjs"]`
 - Why:
   - lets Codex send a real photo plus prompt to Gemini
   - used for route-feasibility and image-specific review
@@ -46,7 +46,7 @@ Use this as the phone-side reference before accepting a persisted approval.
 
 ### 5. Gemini text review runner
 
-- Prefix: `["bash","/home/daniel/GlassesAI/.ai/bin/gemini_review.sh"]`
+- Prefix: `["bash","<repo-root>/.ai/bin/gemini_review.sh"]`
 - Why:
   - lets Codex trigger Gemini text/context reviews
   - used for repo review and audit loops
@@ -55,7 +55,7 @@ Use this as the phone-side reference before accepting a persisted approval.
 
 ### 6. Scanner smoke test
 
-- Prefix: `["/home/daniel/GlassesAI/scanner-api/.venv/bin/python","/home/daniel/GlassesAI/scanner-api/smoke_test.py"]`
+- Prefix: `["<repo-root>/scanner-api/.venv/bin/python","<repo-root>/scanner-api/smoke_test.py"]`
 - Why:
   - lets Codex rerun the scanner smoke path after changes
 - Risk level: low
@@ -63,7 +63,7 @@ Use this as the phone-side reference before accepting a persisted approval.
 
 ### 7. Scanner handoff smoke test
 
-- Prefix: `["/home/daniel/GlassesAI/scanner-api/.venv/bin/python","/home/daniel/GlassesAI/scanner-api/handoff_smoke_test.py"]`
+- Prefix: `["<repo-root>/scanner-api/.venv/bin/python","<repo-root>/scanner-api/handoff_smoke_test.py"]`
 - Why:
   - lets Codex verify handoff behavior after scanner or bridge changes
 - Risk level: low
@@ -83,3 +83,4 @@ These are too broad and should not be persisted casually:
 - The active automation relies on `ai-supervisor.timer`, not cron.
 - The supervisor is currently installed and active.
 - Qwen trailing review enforcement depends on being able to run `qwen_review.sh`.
+- The supervisor now also reasserts the assigned `RED`/`YELLOW` task, detects stale heartbeats, and tries to self-heal stale board renders.

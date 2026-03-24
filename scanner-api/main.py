@@ -4,11 +4,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import cast
 
+from dotenv import load_dotenv
 from fastapi import Body, FastAPI, File, Form, UploadFile
 from local_cache import init_cache
 from pydantic import BaseModel, ConfigDict
 from runtime import dependency_report
 from scan_core import ScanOptions, scan_image_bytes, scan_image_path
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 
 class ScanHandoffRequest(BaseModel):

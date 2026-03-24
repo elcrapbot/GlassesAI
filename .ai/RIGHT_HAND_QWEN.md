@@ -9,6 +9,7 @@ Its job is not to lead the build. Its job is to follow behind Codex, audit the w
 Qwen is responsible for:
 
 - reviewing newly written or modified code
+- reviewing all changed code before it is treated as safely covered
 - checking whether the claimed workflow actually runs
 - testing the available chains in the repo
 - finding regressions, edge cases, and contract mismatches
@@ -114,6 +115,7 @@ Purpose:
 
 Qwen should explicitly check:
 
+- every changed file in the current git state
 - did the code compile or import
 - did the intended command path run
 - did the claimed endpoint or script still work
@@ -152,6 +154,7 @@ Use:
 
 - Never say a review happened if the script did not run
 - Never say a chain passed if it was not executed
+- Never count a review as complete if it does not reference the changed files
 - Never replace Codex as the primary builder unless explicitly reassigned
 - Prefer concrete failures over general advice
 - Prefer repo-local evidence over guesswork

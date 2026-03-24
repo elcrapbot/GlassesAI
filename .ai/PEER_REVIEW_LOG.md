@@ -28,3 +28,10 @@
   - verdict: low_signal
   - assessment: The trailing Qwen run completed but returned generic bridge/process advice instead of a grounded code review of the updated detector and tests, so no new actionable findings were accepted.
   - evidence: .ai/reviews/qwen_review_20260316_220714.md
+- 2026-03-18 15:04:35 EDT [qwen]
+  - reviewer: qwen
+  - subject: codex
+  - workstream: Repo-side AI liveness fix runtime review
+  - verdict: good
+  - assessment: Qwen reviewed the changed liveness scripts plus live tmux/runtime outputs and concluded the original liveness bug appears fixed, with fresh worker heartbeats and correct worker-state classification.
+  - evidence: .ai/reviews/qwen_liveness_runtime_review_20260318_150435.md, .ai/bin/ai-worker-status, .ai/bin/ai-supervisor, .ai/bin/ai-control-status

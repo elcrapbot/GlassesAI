@@ -3,7 +3,7 @@
 ## Deadline
 
 - Production-ready target: March 24, 2026
-- Today: March 16, 2026
+- Today: March 18, 2026
 - Primary accountable builder: Codex
 - Independent reviewers: Gemini and Qwen
 
@@ -14,13 +14,19 @@
 - Every active session must read `CURRENT_STATE.md` and this board before starting major work.
 - Every active session must write a heartbeat or work-log note during the session.
 - Any task without an owner, due date, or next step is considered at risk.
+- Every coding day must include git hygiene:
+  - fetch remote state
+  - inspect branch/dirty status
+  - avoid carrying secrets in tracked files
+  - verify pushes landed cleanly
+- A day with code changes but no recorded git-health check is operationally incomplete.
 
 ## Milestones
 
 | ID | Due | Owner | Status | Risk | Deliverable | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1 | 2026-03-16 | Codex | in_progress | medium | Ordered issue backlog from reviews plus execution controls | Execution board and heartbeat/watchdog tooling being installed |
-| M2 | 2026-03-17 | Codex | pending | medium | Crop generation and deduplication fixed and verified on a cluttered image | High-value correctness item |
+| M1 | 2026-03-16 | Codex | completed | low | Ordered issue backlog from reviews plus execution controls | Core coordination tooling is installed; follow-up hardening continues in M2 work |
+| M2 | 2026-03-17 | Codex | in_progress | medium | Crop generation and deduplication fixed and verified on a cluttered image | Still open; supervision/docs hardening is being closed in parallel |
 | M3 | 2026-03-18 | Codex | pending | medium | Handoff contract clarified in code and docs | Decide shared-path only vs URL fallback |
 | M4 | 2026-03-19 | Codex | pending | medium | Async scan path no longer blocks the event loop | Re-run smoke/manual scan |
 | M5 | 2026-03-20 | Codex | pending | medium | Barcode handling tightened with tests | Barcode is fallback-only for glasses photos but code still needs correctness |
@@ -39,12 +45,12 @@
 
 ## Current Focus
 
-- Active milestone: M1
-- Current task: install milestone-aware coordination so parallel sessions report against the March 24 schedule
-- Next scheduled build milestone after M1: M2 crop generation and deduplication
+- Active milestone: M2
+- Current task: keep supervision state trustworthy while resuming crop generation and deduplication work
+- Next scheduled build milestone after M2: M3 handoff contract clarification
 
 ## Schedule Health
 
 - Overall status: at_risk until core test coverage and crop fixes land
-- Main current risk: parallel agents can drift unless heartbeats are tied to milestone IDs
-- Immediate mitigation: require milestone-aware heartbeat entries and expose overdue status in `ai-status`
+- Main current risk: shared markdown state can drift from runtime if recovery and board refreshes are not validated
+- Immediate mitigation: require post-recovery status/dashboard/board-sync verification before marking the system `on_track`

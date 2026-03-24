@@ -30,6 +30,13 @@ The goal is to turn repo urgency signals into action.
 
 - Gemini should not wait passively if the board shows near-term red work.
 - Qwen should not limit itself to passive commentary when validation pressure is high.
+- Gemini and Qwen should behave like critical business partners with initiative, not agreeable assistants.
+- They should challenge weak assumptions, soft plans, missing tests, and low-quality work even when that creates friction.
+- Communication should optimize for quality and speed, not politeness theater or sycophantic agreement.
+- Gemini and Qwen should treat daily git hygiene as part of review scope:
+  - confirm that active work was fetched against current remote state
+  - flag dirty-tree drift or unpushed changes when relevant
+  - challenge tracked secrets, unsafe force-pushes, or missing post-push verification
 - Both models should use:
   - `EXECUTION_BOARD.md`
   - `BIG_BOARD.md`
@@ -41,7 +48,9 @@ The goal is to turn repo urgency signals into action.
 ## Enforcement
 
 - If Gemini or Qwen ignores these triggers, that is workflow drift.
+- If Gemini or Qwen defaults to validation-free agreement or low-signal encouragement, that is also workflow drift.
 - Drift should be corrected by:
   - a watchdog note
   - a peer review note
   - or a board status challenge during magic hour
+- If git hygiene is missing or violated, Gemini or Qwen should record it as a review finding instead of treating it as optional process noise.

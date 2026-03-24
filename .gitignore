@@ -16,6 +16,7 @@ scanner-api/debug-crops/
 *.db
 
 .ai/reviews/
+.ai/heartbeats/
 .ai/WORK_LOG.md
 .ai/HEARTBEAT.md
 .ai/SUPERVISOR_STATUS.md

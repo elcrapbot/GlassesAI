@@ -1,0 +1,1221 @@
+{
+  "decisions": [
+    {
+      "action": "possible",
+      "speech": "Possible hit.",
+      "detail": "Partial evidence recovered for Unknown item.",
+      "evidence": [
+        "barcode matched identifier 6428814613720",
+        "retrieval blocker: reference_corpus_missing"
+      ]
+    }
+  ],
+  "summary_speech": "Possible hit.",
+  "meta": {
+    "error": null,
+    "source_name": "IMG_3810.jpg",
+    "width": 1600,
+    "height": 1200,
+    "crop_count": 10,
+    "searched_item_count": 10,
+    "configured_search_limit": 10,
+    "marketplace_search_eligible_count": 10,
+    "further_analysis_count": 0,
+    "day": "default",
+    "dependencies": {
+      "opencv": true,
+      "numpy": true,
+      "pyzbar": true,
+      "zxingcpp": true,
+      "easyocr": true,
+      "open_clip": false,
+      "faiss": false,
+      "paddleocr": false
+    },
+    "semantic_stage_reached": "stage_c_evidence_backed_decision_passed",
+    "semantic_passed": true,
+    "retrieval_mode": "blocked",
+    "reference_corpus_size": 0
+  },
+  "crops": [
+    {
+      "crop_index": 0,
+      "crop_box": {
+        "x": 950,
+        "y": 318,
+        "w": 48,
+        "h": 46
+      },
+      "crop_source": "barcode_detector",
+      "upc": "6428814613720",
+      "barcode_source": "proposal:zxingcpp:region_0:sharpen_upscale_400_adaptive_upscale_150",
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.991,
+      "blur_score": 6128.026,
+      "glare_score": 0.008,
+      "quality_blockers": [],
+      "status": "BARCODE_MATCH",
+      "confidence": 0.0,
+      "barcode_count": 1,
+      "decision_result": "accept",
+      "validation": "pass",
+      "depth": 0,
+      "retry_triggered": false,
+      "reason": "Partial evidence recovered for Unknown item.",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "barcode matched identifier 6428814613720",
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": null,
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [
+          "amazon",
+          "walmart"
+        ],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": "6428814613720",
+            "latency_ms": 0.0,
+            "reason": "missing_credentials",
+            "result_count": 0
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": "6428814613720",
+            "latency_ms": 0.0,
+            "reason": "missing_credentials",
+            "result_count": 0
+          }
+        ],
+        "price_results": [],
+        "attempted": true,
+        "eligible": true,
+        "query": "6428814613720",
+        "skipped_reason": null
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "possible",
+        "speech": "Possible hit.",
+        "detail": "Partial evidence recovered for Unknown item.",
+        "evidence": [
+          "barcode matched identifier 6428814613720",
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 1,
+      "crop_box": {
+        "x": 953,
+        "y": 324,
+        "w": 45,
+        "h": 38
+      },
+      "crop_source": "barcode_detector",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.99,
+      "blur_score": 6899.1,
+      "glare_score": 0.009,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (request_failed)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "google_lens",
+        "matches": [],
+        "top_match": null,
+        "confidence": 0.0,
+        "rank_score": 0.0,
+        "validation": "fail",
+        "decision": "visual_lookup_failed",
+        "reason": "request_failed"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 2,
+      "crop_box": {
+        "x": 950,
+        "y": 321,
+        "w": 48,
+        "h": 46
+      },
+      "crop_source": "barcode_detector",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.991,
+      "blur_score": 6659.504,
+      "glare_score": 0.008,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (request_failed)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "google_lens",
+        "matches": [],
+        "top_match": null,
+        "confidence": 0.0,
+        "rank_score": 0.0,
+        "validation": "fail",
+        "decision": "visual_lookup_failed",
+        "reason": "request_failed"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 3,
+      "crop_box": {
+        "x": 953,
+        "y": 317,
+        "w": 38,
+        "h": 74
+      },
+      "crop_source": "barcode_detector",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.994,
+      "blur_score": 6360.99,
+      "glare_score": 0.005,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (request_failed)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "google_lens",
+        "matches": [],
+        "top_match": null,
+        "confidence": 0.0,
+        "rank_score": 0.0,
+        "validation": "fail",
+        "decision": "visual_lookup_failed",
+        "reason": "request_failed"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 4,
+      "crop_box": {
+        "x": 0,
+        "y": 0,
+        "w": 1600,
+        "h": 1200
+      },
+      "crop_source": "contour",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.97,
+      "blur_score": 1661.045,
+      "glare_score": 0.026,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (request_failed)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "google_lens",
+        "matches": [],
+        "top_match": null,
+        "confidence": 0.0,
+        "rank_score": 0.0,
+        "validation": "fail",
+        "decision": "visual_lookup_failed",
+        "reason": "request_failed"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 5,
+      "crop_box": {
+        "x": 200,
+        "y": 150,
+        "w": 1200,
+        "h": 900
+      },
+      "crop_source": "fallback_center",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.967,
+      "blur_score": 2045.654,
+      "glare_score": 0.028,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (below_visual_lookup_threshold)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "none",
+        "matches": [],
+        "top_match": null,
+        "rank_score": 0.0,
+        "confidence": 0.0,
+        "reason": "below_visual_lookup_threshold"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 6,
+      "crop_box": {
+        "x": 0,
+        "y": 0,
+        "w": 800,
+        "h": 600
+      },
+      "crop_source": "fallback_quadrant_0",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.971,
+      "blur_score": 1079.427,
+      "glare_score": 0.025,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (below_visual_lookup_threshold)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "none",
+        "matches": [],
+        "top_match": null,
+        "rank_score": 0.0,
+        "confidence": 0.0,
+        "reason": "below_visual_lookup_threshold"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 7,
+      "crop_box": {
+        "x": 800,
+        "y": 0,
+        "w": 800,
+        "h": 600
+      },
+      "crop_source": "fallback_quadrant_1",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.979,
+      "blur_score": 1962.096,
+      "glare_score": 0.018,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (below_visual_lookup_threshold)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "none",
+        "matches": [],
+        "top_match": null,
+        "rank_score": 0.0,
+        "confidence": 0.0,
+        "reason": "below_visual_lookup_threshold"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 8,
+      "crop_box": {
+        "x": 0,
+        "y": 600,
+        "w": 800,
+        "h": 600
+      },
+      "crop_source": "fallback_quadrant_2",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.956,
+      "blur_score": 1579.475,
+      "glare_score": 0.038,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (below_visual_lookup_threshold)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "none",
+        "matches": [],
+        "top_match": null,
+        "rank_score": 0.0,
+        "confidence": 0.0,
+        "reason": "below_visual_lookup_threshold"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    },
+    {
+      "crop_index": 9,
+      "crop_box": {
+        "x": 800,
+        "y": 600,
+        "w": 800,
+        "h": 600
+      },
+      "crop_source": "fallback_quadrant_3",
+      "upc": null,
+      "barcode_source": null,
+      "ocr_confidence": 0.0,
+      "ocr_text": "",
+      "ocr_text_raw": "",
+      "ocr_tokens": [],
+      "ocr_token_count": 0,
+      "ocr_engine": "none",
+      "crop_type": "package_front_visual",
+      "crop_quality_score": 0.974,
+      "blur_score": 2037.809,
+      "glare_score": 0.022,
+      "quality_blockers": [],
+      "status": "NO_SIGNAL",
+      "confidence": 0.0,
+      "barcode_count": 0,
+      "decision_result": "reject",
+      "validation": "fail",
+      "depth": 0,
+      "retry_triggered": true,
+      "reason": "no useful barcode/OCR/visual evidence recovered (below_visual_lookup_threshold)",
+      "crop_path": null,
+      "analysis_threshold": 0.6,
+      "analysis_candidates": [],
+      "candidate_matches": [],
+      "best_candidate": {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": null,
+        "best_source": null,
+        "match_type": null,
+        "source_type": null,
+        "page_url": null,
+        "image_url": null,
+        "query": null,
+        "candidate_confidence": 0.0,
+        "current_price": null,
+        "regular_price": null,
+        "sale_price": null,
+        "price_type": "unknown",
+        "member_only": false,
+        "coupon_required": false,
+        "promo_active": null
+      },
+      "retrieval_failure_reason": "reference_corpus_missing",
+      "decision_evidence": [
+        "retrieval blocker: reference_corpus_missing"
+      ],
+      "route_reason": "fallback routing assumes package-front crop",
+      "visual_lookup": {
+        "source": "none",
+        "matches": [],
+        "top_match": null,
+        "rank_score": 0.0,
+        "confidence": 0.0,
+        "reason": "below_visual_lookup_threshold"
+      },
+      "retailer_lookup": {
+        "top_match": null,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": false,
+        "lookup_path": [],
+        "raw_provider_summaries": [
+          {
+            "provider": "amazon",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          },
+          {
+            "provider": "walmart",
+            "status": "skipped",
+            "cache": "none",
+            "query": null,
+            "latency_ms": 0.0,
+            "reason": "below_threshold"
+          }
+        ],
+        "price_results": [],
+        "attempted": false,
+        "eligible": true,
+        "query": null,
+        "skipped_reason": "below_threshold"
+      },
+      "visual_support": {
+        "support_score": 0.0,
+        "agreement_tokens": [],
+        "visual_status": "NONE",
+        "top_match": null,
+        "match_count": 0
+      },
+      "visual_candidates": [],
+      "visual_signal_strength": 0.0,
+      "best_visual_candidate": null,
+      "visual_blocker": "reference_corpus_missing",
+      "retrieval_mode": "blocked",
+      "decision": {
+        "action": "skip",
+        "speech": null,
+        "detail": null,
+        "evidence": [
+          "retrieval blocker: reference_corpus_missing"
+        ]
+      }
+    }
+  ],
+  "further_analysis": []
+}

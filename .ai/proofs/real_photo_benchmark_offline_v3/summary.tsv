@@ -1,0 +1,12 @@
+filename	error	crop_count	searched_item_count	configured_search_limit	marketplace_search_eligible_count	retrieval_mode	semantic_stage_reached	semantic_passed	top_action	useful_ocr_crops	barcode_hits	brand_hits	model_hits	marketplace_attempts	marketplace_hits	visual_candidate_crops	useful_identifier_crops	top_retrieval_blocker	failure_class	summary_speech
+IMG_3801.JPG		3	3	3	3	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.
+IMG_3810.jpg		3	3	3	3	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.
+IMG_3811.jpg		2	2	2	2	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.
+IMG_3812.jpg		1	1	1	1	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.
+IMG_3813.jpg		1	1	1	1	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.
+IMG_3814.jpg		4	4	4	4	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.
+IMG_3815.jpg		7	7	7	7	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.
+IMG_3816.jpg		3	3	3	3	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.
+IMG_3817.jpg		3	3	3	3	blocked	stage_c_evidence_backed_decision_passed	True	possible	0	3	0	0	3	0	0	3	reference_corpus_missing	resolved	3 candidates.
+IMG_3818.jpg		4	4	4	4	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.
+IMG_3819.jpg		3	3	3	3	blocked	stage_a_meaningful_extraction_failed	False	skip	0	0	0	0	0	0	0	0	reference_corpus_missing	barcode_ocr_gap	Skip.

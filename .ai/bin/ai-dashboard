@@ -11,6 +11,8 @@ WORK_LOG="$AI_DIR/WORK_LOG.md"
 BIG_BOARD="$AI_DIR/BIG_BOARD.md"
 DAILY_AGENT_LOG="$AI_DIR/DAILY_AGENT_LOG.md"
 PEER_REVIEW_LOG="$AI_DIR/PEER_REVIEW_LOG.md"
+CONTROL_STATUS="$AI_DIR/bin/ai-control-status"
+WORKER_STATUS="$AI_DIR/bin/ai-worker-status"
 
 extract_value() {
   local pattern="$1"
@@ -33,6 +35,27 @@ print_supervisor() {
   printf 'last_run=%s\n' "${last_run:-unknown}"
   printf 'next_task=%s\n' "${next_task:-unknown}"
   printf 'next_color=%s\n\n' "${next_color:-unknown}"
+}
+
+print_task() {
+  local control_output
+  if [[ ! -x "$CONTROL_STATUS" ]]; then
+    return
+  fi
+  control_output="$("$CONTROL_STATUS")"
+  printf '[task]\n'
+  printf 'name=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^assigned_task=/{print substr($0, index($0, "=") + 1)}')"
+  printf 'color=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^assigned_color=/{print $2}')"
+  printf 'progress=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_progress_state=/{print $2}')"
+  printf 'dod=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_definition_of_done=/{print substr($0, index($0, "=") + 1)}')"
+  printf 'next=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_next_action=/{print substr($0, index($0, "=") + 1)}')"
+  printf 'worker=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_assigned_worker=/{print $2}')"
+  printf 'artifact=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_latest_artifact=/{print substr($0, index($0, "=") + 1)}')"
+  printf 'stage=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_stage_reached=/{print substr($0, index($0, "=") + 1)}')"
+  printf 'missing=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_missing_signals=/{print substr($0, index($0, "=") + 1)}')"
+  printf 'validation=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_latest_validation_result=/{print substr($0, index($0, "=") + 1)}')"
+  printf 'blocker=%s\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_blocker=/{print substr($0, index($0, "=") + 1)}')"
+  printf 'recommended_next=%s\n\n' "$(printf '%s\n' "$control_output" | awk -F= '/^task_recommended_next_action=/{print substr($0, index($0, "=") + 1)}')"
 }
 
 print_heartbeat() {
@@ -86,9 +109,69 @@ print_recent_logs() {
   tail -n 8 "$PEER_REVIEW_LOG" 2>/dev/null || true
 }
 
+print_control() {
+  local control_output overall reason assigned_task assigned_color heartbeat_status board_sync review_gap worker_liveness worker_reason
+  if [[ ! -x "$CONTROL_STATUS" ]]; then
+    return
+  fi
+  control_output="$("$CONTROL_STATUS")"
+  overall="$(printf '%s\n' "$control_output" | awk -F= '/^overall_status=/{print $2}')"
+  reason="$(printf '%s\n' "$control_output" | awk -F= '/^plain_reason=/{print substr($0, index($0, "=") + 1)}')"
+  assigned_task="$(printf '%s\n' "$control_output" | awk -F= '/^assigned_task=/{print substr($0, index($0, "=") + 1)}')"
+  assigned_color="$(printf '%s\n' "$control_output" | awk -F= '/^assigned_color=/{print $2}')"
+  heartbeat_status="$(printf '%s\n' "$control_output" | awk -F= '/^heartbeat_status=/{print $2}')"
+  board_sync="$(printf '%s\n' "$control_output" | awk -F= '/^board_sync=/{print $2}')"
+  review_gap="$(printf '%s\n' "$control_output" | awk -F= '/^review_gap_status=/{print $2}')"
+  worker_liveness="$(printf '%s\n' "$control_output" | awk -F= '/^worker_liveness_status=/{print $2}')"
+  worker_reason="$(printf '%s\n' "$control_output" | awk -F= '/^worker_liveness_reason=/{print substr($0, index($0, "=") + 1)}')"
+  printf '[control]\n'
+  printf 'status=%s\n' "${overall:-unknown}"
+  printf 'reason=%s\n' "${reason:-unknown}"
+  printf 'assigned_task=%s\n' "${assigned_task:-none}"
+  printf 'assigned_color=%s\n' "${assigned_color:-none}"
+  printf 'heartbeat=%s\n' "${heartbeat_status:-unknown}"
+  printf 'workers=%s\n' "${worker_liveness:-unknown}"
+  printf 'worker_reason=%s\n' "${worker_reason:-unknown}"
+  printf 'board=%s\n' "${board_sync:-unknown}"
+  printf 'review_gap=%s\n\n' "${review_gap:-unknown}"
+}
+
+print_workers() {
+  local worker_output
+  if [[ ! -x "$WORKER_STATUS" ]]; then
+    return
+  fi
+  worker_output="$("$WORKER_STATUS" 2>/dev/null || true)"
+  printf '[workers]\n'
+  printf '%s\n' "$worker_output" | awk '
+    /^worker=/ {
+      session=""
+      state=""
+      heartbeat=""
+      cmd=""
+      activity=""
+      recovery=""
+      for (i = 1; i <= NF; i++) {
+        split($i, parts, "=")
+        if (parts[1] == "worker") session = parts[2]
+        else if (parts[1] == "worker_state") state = parts[2]
+        else if (parts[1] == "heartbeat") heartbeat = parts[2]
+        else if (parts[1] == "cmd") cmd = parts[2]
+        else if (parts[1] == "activity_age_seconds") activity = parts[2]
+        else if (parts[1] == "recovery") recovery = parts[2]
+      }
+      printf "%s state=%s heartbeat=%s cmd=%s activity_age=%s recovery=%s\n", session, state, heartbeat, cmd, activity, recovery
+    }
+  '
+  printf '\n'
+}
+
 print_header
 [[ -f "$SUPERVISOR_STATUS" ]] && print_supervisor
 [[ -f "$HEARTBEAT" ]] && print_heartbeat
+print_task
+print_control
+print_workers
 [[ -f "$CURRENT_STATE" ]] && print_current_state
 [[ -f "$BIG_BOARD" ]] && print_board_focus
 print_recent_logs

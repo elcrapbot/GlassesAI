@@ -2,12 +2,14 @@
 
 - Status: completed
 - Last reviewer: qwen
-- Review artifact: `.ai/reviews/qwen_review_20260316_215526.md`
+- Review timestamp: 2026-03-18 15:04:35 EDT
+- Review artifact: `.ai/reviews/qwen_liveness_runtime_review_20260318_150435.md`
+- Review quality: grounded
+- Review quality reason: reviewed changed liveness files plus live tmux/runtime outputs
 - Key findings:
-  - `transfer_mode.py` import-break claim appears stale for the current tree; the referenced functions already exist in `bigdata_protocol.py`
-  - crop deduplication by shape alone was a valid issue and was fixed
-  - `decision.py` direct key access was hardened to avoid avoidable crash paths
-  - barcode GS1 `(01)` normalization no longer strips the leading GTIN digit
+  - the original repo-side liveness bug appears fixed based on fresh worker heartbeats and synced shared heartbeat state
+  - worker-state classification and self-healing behavior are logically correct for the observed live tmux state
+  - no critical rework was requested for the liveness fix
 - Follow-up fixes:
-  - verify Qwen trailing review automation remains current after future Codex work notes
-  - continue with M2 crop-quality work and real-photo signal improvements
+  - keep the review-gap bookkeeping aligned so targeted Qwen runtime reviews clear `ai-review-gap` automatically
+  - add regression coverage for worker-state classification and supervisor self-healing thresholds

@@ -44,32 +44,75 @@ The first vertical slice is intentionally lightweight:
 - glare reduction and deskew run
 - detector produces multiple candidate crops when possible
 - barcode and OCR feed local lookup first
-- optional per-crop Google Custom Search image lookups can search Amazon, Walmart, and Costco
-- search misses are non-fatal and return empty candidate lists instead of crashing the scan
+- optional visual lookup can fall back from Google Lens to Bing Visual Search
+- optional marketplace enrichment can query Amazon and Walmart provider adapters
+- lookup misses are non-fatal and return empty candidate lists instead of crashing the scan
 - response format is stable enough to build against
 
-## Optional Retailer Search
+## OCR Runtime Note
 
-If you want each detected crop to trigger retailer image search, set:
+OCR is still placeholder-grade and the EasyOCR backend is disabled by default on this machine because it was crashing the proof scan path in the current runtime.
+
+If you explicitly want to try EasyOCR again, opt in:
 
 ```bash
-export GOOGLE_CUSTOM_SEARCH_KEY="your-api-key"
-export GOOGLE_CUSTOM_SEARCH_CX="your-search-engine-id"
+export SCANNER_ENABLE_EASYOCR=1
 ```
 
 Behavior:
 
-- one search pass is attempted per detected crop
-- retailer targets are `amazon.com`, `walmart.com`, and `costco.com`
-- queries are built from barcode, OCR text, brand, and model when available
-- if a crop has no useful identifiers, search is skipped
-- if Google returns no items, the crop result includes an empty `search_matches` list
-- if the API is unavailable or misconfigured, the scanner still completes normally
-- every lookup/search candidate now carries a confidence score
-- any candidate with confidence `>= 0.60` is copied into `analysis_candidates` for that crop and into the top-level `further_analysis` list for downstream processing
-- candidates can carry `current_price`, `regular_price`, and `sale_price`
-- the effective `price` is chosen as the current sale price only when the promotion is clearly active and not conditional
-- member-only or coupon-required sale prices are preserved as metadata but do not replace the effective base price automatically
+- when `SCANNER_ENABLE_EASYOCR` is unset, OCR returns `ocr_engine=none` instead of crashing the scan
+- barcode, visual lookup, and marketplace routing still run
+- the scanner now prefers returning structured JSON with honest missing OCR signals over aborting mid-scan
+
+## Visual Lookup
+
+If you want crop-level visual lookup, set:
+
+```bash
+export SERPAPI_API_KEY="your-serpapi-key"
+export BING_VISUAL_KEY="your-bing-visual-search-key"
+```
+
+Behavior:
+
+- Google Lens is tried first when `SERPAPI_API_KEY` is set
+- Bing Visual Search is used as the fallback when Google Lens is empty, weak, or unavailable
+- `VISUAL_LOOKUP_IMAGE_URL` can be set to send a URL instead of inlining image bytes
+- if both providers are unavailable or return no matches, the scanner still completes normally
+- visual lookup results include `matches`, `top_match`, `confidence`, `rank_score`, `validation`, `decision`, and `reason`
+
+## Marketplace Enrichment
+
+If you want crop-level marketplace enrichment, set the provider flags and credentials:
+
+```bash
+export ENABLE_AMAZON_PROVIDER=1
+export AMAZON_ACCESS_KEY="your-access-key"
+export AMAZON_SECRET_KEY="your-secret-key"
+export AMAZON_PARTNER_TAG="your-partner-tag"
+
+export ENABLE_WALMART_PROVIDER=1
+export WALMART_API_KEY="your-walmart-api-key"
+```
+
+Optional provider settings:
+
+- `AMAZON_REGION` defaults to `us-east-1`
+- `AMAZON_HOST` defaults to `webservices.amazon.com`
+- `WALMART_CONSUMER_ID` is sent when present
+- `MARKETPLACE_PROVIDER_ORDER` controls provider order and defaults to `amazon,walmart`
+
+Behavior:
+
+- marketplace enrichment is attempted only when the crop has enough signal to justify it
+- query text is built from the best current candidate, visual lookup result, barcode, brand, model, and OCR text when available
+- providers are skipped cleanly when credentials are missing, the query is empty, or the lookup is below threshold
+- provider failures are non-fatal and return empty candidate lists instead of crashing the scan
+- cached provider results are reused when available
+- returned candidates carry normalized pricing fields including `current_price`, `regular_price`, `sale_price`, `price_type`, `member_only`, `coupon_required`, and `promo_active`
+- the effective `price` prefers a clearly usable current price or sale price, while conditional sale pricing is preserved as metadata
+- candidates are surfaced into scan ranking and `analysis_candidates` when their confidence is high enough
 
 ## Local Run
 

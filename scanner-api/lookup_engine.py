@@ -75,26 +75,20 @@ def build_price_result(
 
 
 async def parallel_lookup(identifiers: dict[str, object]) -> list[PriceResult]:
+    catalog = get_local_catalog()
     barcode = _normalize_barcode(identifiers.get("upc"))
-    if not barcode:
-        return []
-
     matches: list[PriceResult] = []
-    for item in get_local_catalog():
-        item_barcode = _normalize_barcode(item.get("barcode"))
-        if item_barcode != barcode:
-            continue
-        matches.append(
-            build_price_result(
-                source_type="lookup",
-                source=str(item.get("source") or "local_catalog"),
-                price=_to_float(item.get("price")),
-                product_name=str(item.get("product_name") or "Unknown item"),
-                match_type=str(item.get("match_type") or "exact_barcode"),
-                confidence=_to_confidence(item.get("confidence"), default=1.0),
-                price_type="regular",
-            )
-        )
+    if barcode:
+        for item in catalog:
+            item_barcode = _normalize_barcode(item.get("barcode"))
+            if item_barcode != barcode:
+                continue
+            matches.append(_build_catalog_result(item, match_type="exact_barcode", default_confidence=1.0))
+        if matches:
+            return matches
+
+    text_matches = _lookup_by_text(identifiers, catalog)
+    matches.extend(text_matches)
     return matches
 
 
@@ -219,3 +213,82 @@ def _to_confidence(value: object, *, default: float = 0.0) -> float:
             parsed /= 100.0
         return max(0.0, min(parsed, 1.0))
     return default
+
+
+def _lookup_by_text(identifiers: dict[str, object], catalog: list[dict[str, object]]) -> list[PriceResult]:
+    query_parts = [
+        _clean_text(identifiers.get("brand")),
+        _clean_text(identifiers.get("model")),
+        _clean_text(identifiers.get("ocr_text")),
+    ]
+    query = " ".join(part for part in query_parts if part)
+    query_tokens = set(_tokenize(query))
+    if not query_tokens:
+        return []
+
+    matches: list[tuple[float, PriceResult]] = []
+    for item in catalog:
+        name = _clean_text(item.get("product_name"))
+        if not name:
+            continue
+        name_tokens = set(_tokenize(name))
+        if not name_tokens:
+            continue
+        overlap = len(query_tokens.intersection(name_tokens)) / max(len(query_tokens.union(name_tokens)), 1)
+        if overlap < 0.25:
+            continue
+        confidence = 0.3 + (overlap * 0.45)
+        brand = _clean_text(identifiers.get("brand"))
+        model = _clean_text(identifiers.get("model"))
+        if brand and brand.lower() in name.lower():
+            confidence += 0.08
+        if model and model.lower() in name.lower():
+            confidence += 0.12
+        matches.append(
+            (
+                confidence,
+                _build_catalog_result(
+                    item,
+                    match_type="catalog_text_match",
+                    default_confidence=max(0.0, min(confidence, 0.82)),
+                    query=query,
+                ),
+            )
+        )
+    matches.sort(key=lambda item: item[0], reverse=True)
+    return [match for _, match in matches[:3]]
+
+
+def _build_catalog_result(
+    item: dict[str, object],
+    *,
+    match_type: str,
+    default_confidence: float,
+    query: str | None = None,
+) -> PriceResult:
+    return build_price_result(
+        source_type="lookup",
+        source=str(item.get("source") or "local_catalog"),
+        price=_to_float(item.get("price")),
+        product_name=str(item.get("product_name") or "Unknown item"),
+        match_type=match_type,
+        confidence=_to_confidence(item.get("confidence"), default=default_confidence),
+        price_type="regular",
+        query=query,
+    )
+
+
+def _clean_text(value: object) -> str | None:
+    if value is None:
+        return None
+    text = " ".join(str(value).strip().split())
+    return text or None
+
+
+def _tokenize(text: str) -> list[str]:
+    tokens = []
+    for raw in text.lower().split():
+        cleaned = "".join(ch for ch in raw if ch.isalnum())
+        if cleaned:
+            tokens.append(cleaned)
+    return tokens

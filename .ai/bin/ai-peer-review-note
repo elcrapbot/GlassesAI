@@ -11,6 +11,9 @@ WORKSTREAM="${AI_WORKSTREAM:-}"
 VERDICT="${AI_VERDICT:-}"
 ASSESSMENT="${AI_ASSESSMENT:-}"
 EVIDENCE="${AI_EVIDENCE:-none}"
+ARTIFACT="${AI_ARTIFACT:-none}"
+FILES="${AI_FILES:-none}"
+REVIEW_QUALITY="${AI_REVIEW_QUALITY:-unknown}"
 
 if [[ -z "$SUBJECT" || -z "$WORKSTREAM" || -z "$VERDICT" || -z "$ASSESSMENT" ]]; then
   echo "usage via env: AI_REVIEWER AI_SUBJECT AI_WORKSTREAM AI_VERDICT AI_ASSESSMENT [AI_EVIDENCE]"
@@ -30,6 +33,9 @@ fi
   printf -- '  - verdict: %s\n' "$VERDICT"
   printf -- '  - assessment: %s\n' "$ASSESSMENT"
   printf -- '  - evidence: %s\n' "$EVIDENCE"
+  printf -- '  - artifact: %s\n' "$ARTIFACT"
+  printf -- '  - files: %s\n' "$FILES"
+  printf -- '  - review_quality: %s\n' "$REVIEW_QUALITY"
 } >> "$LOG_FILE"
 
 echo "logged peer review for $SUBJECT / $WORKSTREAM"

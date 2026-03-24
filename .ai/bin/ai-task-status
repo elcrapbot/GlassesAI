@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+TASK_FILE="$REPO_ROOT/.ai/TASK_OUTCOMES.tsv"
+WORKSTREAM="${AI_WORKSTREAM:-${1:-}}"
+
+if [[ -z "$WORKSTREAM" ]]; then
+  echo "usage: ai-task-status <workstream> or AI_WORKSTREAM=<workstream>"
+  exit 2
+fi
+
+if [[ ! -f "$TASK_FILE" ]]; then
+  echo "status=missing_task_file"
+  exit 1
+fi
+
+awk -F '\t' -v workstream="$WORKSTREAM" '
+  NR == 1 {
+    for (i = 1; i <= NF; i++) {
+      header[i] = $i
+    }
+    next
+  }
+  $1 == workstream {
+    for (i = 1; i <= NF; i++) {
+      key = header[i]
+      gsub(/[^A-Za-z0-9]+/, "_", key)
+      key = tolower(key)
+      gsub(/^_+|_+$/, "", key)
+      printf "%s=%s\n", key, $i
+    }
+    found = 1
+    exit
+  }
+  END {
+    if (!found) {
+      exit 1
+    }
+  }
+' "$TASK_FILE"

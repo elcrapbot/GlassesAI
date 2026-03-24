@@ -58,6 +58,15 @@ def build_decision_evidence(
     confidence = _to_float(best_candidate.get("confidence"))
     if candidate_name and confidence > 0:
         evidence.append(f"candidate {candidate_name} scored confidence {confidence:.2f}")
+        source_type = _clean_text(best_candidate.get("source_type"))
+        if source_type:
+            evidence.append(f"candidate source type {source_type}")
+
+    if (
+        _clean_text(best_candidate.get("source_type")) in {"marketplace_enrichment", "retailer_search"}
+        and confidence < 0.65
+    ):
+        evidence.append("advisory marketplace candidate remained below confidence threshold")
 
     if quality_blockers:
         evidence.append(f"quality blockers: {', '.join(quality_blockers)}")

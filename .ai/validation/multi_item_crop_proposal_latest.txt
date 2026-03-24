@@ -1,0 +1,14 @@
+passed=true
+result=pass
+stage_reached=stage_c_evidence_backed_decision_passed
+missing_signals=none
+blocker=none
+recommended_next_action=none
+progress_state=semantic_validation_passed
+artifact=.ai/proofs/multi_item_crop_proposal_scan.txt
+summary=Stage A/B/C passed with meaningful extraction, retrieval, and evidence-backed decisions.
+crop_count=10
+useful_identifier_count=1
+candidate_match_count=0
+retrieval_reason_count=10
+evidence_backed_decision_count=11

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+TASK_FILE="$REPO_ROOT/.ai/TASK_OUTCOMES.tsv"
+WORKSTREAM="${AI_WORKSTREAM:-}"
+
+if [[ -z "$WORKSTREAM" ]]; then
+  echo "usage via env: AI_WORKSTREAM plus one or more AI_* task fields"
+  exit 2
+fi
+
+if [[ ! -f "$TASK_FILE" ]]; then
+  echo "missing task file: $TASK_FILE"
+  exit 1
+fi
+
+tmp_file="$(mktemp)"
+stamp="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+
+awk -F '\t' -v OFS='\t' -v workstream="$WORKSTREAM" -v stamp="$stamp" '
+  function env_for(name,    upper) {
+    upper = toupper(name)
+    gsub(/[^A-Z0-9]+/, "_", upper)
+    return "AI_" upper
+  }
+  NR == 1 {
+    for (i = 1; i <= NF; i++) {
+      header[i] = $i
+      field_env[i] = env_for($i)
+    }
+    print
+    next
+  }
+  $1 == workstream {
+    found = 1
+    for (i = 2; i <= NF; i++) {
+      env_name = field_env[i]
+      if (env_name in ENVIRON) {
+        $i = ENVIRON[env_name]
+      }
+    }
+    for (i = 1; i <= NF; i++) {
+      if (header[i] == "last_update") {
+        $i = stamp
+      }
+    }
+  }
+  { print }
+  END {
+    if (!found) {
+      exit 1
+    }
+  }
+' "$TASK_FILE" > "$tmp_file"
+
+mv "$tmp_file" "$TASK_FILE"
+echo "updated task outcome: $WORKSTREAM"

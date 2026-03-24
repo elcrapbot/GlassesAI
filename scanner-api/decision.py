@@ -28,10 +28,18 @@ async def make_decision(
     visual_support_score = _to_float(identifiers.get("visual_support_score"))
     visual_status = str(identifiers.get("visual_support_status") or "")
     visual_agreement_count = int(_to_float(identifiers.get("visual_agreement_count")))
+    source_type = str(candidate.get("source_type") or "")
+    match_type = str(candidate.get("match_type") or "")
     blockers = identifiers.get("quality_blockers")
     has_hard_blocker = isinstance(blockers, list) and "crop_too_wide_or_ambiguous" in blockers
-
-    if confidence >= 0.85 and value >= threshold and evidence:
+    advisory_candidate = source_type in {"marketplace_enrichment", "retailer_search"}
+    corroborated_candidate = (
+        has_barcode
+        or match_type == "exact_barcode"
+        or visual_agreement_count > 0
+        or bool(identifiers.get("model"))
+    )
+    if confidence >= 0.85 and value >= threshold and evidence and (not advisory_candidate or corroborated_candidate):
         return {
             "action": "hit",
             "speech": f"Hit. {int(value)} dollars.",
@@ -39,7 +47,7 @@ async def make_decision(
             "evidence": evidence,
         }
 
-    if confidence >= 0.65 and value >= threshold * 1.1 and evidence:
+    if confidence >= 0.65 and value >= threshold * 1.1 and evidence and (not advisory_candidate or corroborated_candidate):
         return {
             "action": "possible",
             "speech": "Possible hit.",
@@ -53,6 +61,14 @@ async def make_decision(
             "speech": "Possible hit.",
             "detail": f"Partial evidence recovered for {name}.",
             "evidence": evidence or ["partial evidence recovered but pricing threshold not met"],
+        }
+
+    if has_hard_blocker and not has_barcode:
+        return {
+            "action": "skip",
+            "speech": None,
+            "detail": None,
+            "evidence": evidence or ["skip because crop remained too wide or ambiguous"],
         }
 
     if (
@@ -74,6 +90,8 @@ async def make_decision(
         evidence = ["skip because no barcode, useful OCR, or visual evidence was recovered"]
     if price_results and not has_hard_blocker:
         evidence.append("skip because candidates remained below decision threshold")
+        if advisory_candidate and not corroborated_candidate:
+            evidence.append("skip because marketplace-only evidence was not corroborated")
     elif visual_signal > 0 and visual_agreement_count == 0:
         evidence.append("skip because visual-only candidate evidence is non-authoritative")
     return {"action": "skip", "speech": None, "detail": None, "evidence": evidence}

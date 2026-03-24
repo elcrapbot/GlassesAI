@@ -78,6 +78,29 @@ Heartbeat rule:
 - every active session should periodically write either `WORK_LOG.md`, `HEARTBEAT.md`, or `CURRENT_STATE.md`
 - this is the persistent cross-session memory, not the chat buffer
 
+Daily git hygiene:
+
+```bash
+git fetch origin
+git status --short --branch
+git log --oneline --decorate -1
+```
+
+Record in the work log:
+
+- current branch
+- clean or dirty tree
+- ahead/behind remote
+- whether there are unpushed commits
+
+Rules:
+
+- do not keep secrets in tracked files
+- use local config files or env vars for credentials
+- before pushing, check that recent changes do not contain tokens or client secrets
+- after pushing, verify `origin/main` matches local `HEAD`
+- do not force-push without explicit user approval or a documented execution-board reason
+
 Watchdog check:
 
 ```bash
@@ -170,7 +193,11 @@ Installed as a `systemd --user` timer:
 What it does:
 
 - ensures `codex`, `gemini`, `qwen`, and `ops` tmux sessions exist
-- nudges idle sessions back toward the current `RED` or `YELLOW` board task
+- re-asserts the current highest-priority `RED` or `YELLOW` board task on every run
+- treats stale worker heartbeats as idle risk after 20 minutes
+- nudges idle sessions back toward the assigned board task
+- tries to rerender `BIG_BOARD.md` automatically if `HEARTBEAT.md` advanced but the board did not
+- triggers Qwen review automatically when Codex work notes create review debt and the qwen shell is available
 - triggers magic hour at the scheduled window when needed
 
 Useful commands:
@@ -179,7 +206,16 @@ Useful commands:
 systemctl --user status ai-supervisor.timer --no-pager
 systemctl --user status ai-supervisor.service --no-pager
 cat .ai/SUPERVISOR_STATUS.md
+.ai/bin/ai-dashboard
 ```
+
+How to read the phone summary:
+
+- `ai-dashboard` now includes a `[control]` block
+- `reason=supervisor ran but no worker heartbeat` means the supervisor is alive but no worker checked in recently
+- `reason=worker heartbeat updated but board render failed` means the heartbeat moved forward but `BIG_BOARD.md` is stale
+- `reason=no active RED/YELLOW target` means work exists on the board but the current worker heartbeat is not claiming one
+- `assigned_task=` shows the task the supervisor is currently enforcing for Codex
 
 ## If SSH Disconnects
 

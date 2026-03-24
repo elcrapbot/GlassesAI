@@ -40,3 +40,11 @@
   - what_changed: Improved detector crop deduplication by box instead of shape and added focused unittest coverage proving same-sized quadrants are preserved.
   - files: scanner-api/detector.py, scanner-api/tests/test_detector.py
   - tests: python3 -m py_compile scanner-api/detector.py; PYTHONPATH=scanner-api scanner-api/.venv/bin/python -m unittest tests.test_detector; scanner-api/.venv/bin/python scanner-api/smoke_test.py; scanner-api/.venv/bin/python scanner-api/scan_file.py "Test Photos/IMG_3810.jpg"
+- 2026-03-18 15:04:35 EDT [codex]
+  - actor: codex
+  - workstream: Repo-side AI liveness fix and verification
+  - start_color: RED
+  - end_color: GREEN
+  - what_changed: Added per-session heartbeat sidecars, worker-state classification, supervisor self-healing for stale/dead workers, and updated status surfaces. Verified live tmux now has heartbeat windows for all managed sessions and fresh worker heartbeats. Ran a targeted Qwen runtime review that judged the liveness bug fixed.
+  - files: .ai/bin/ai-heartbeat, .ai/bin/ai-worker-status, .ai/bin/ai-control-status, .ai/bin/ai-watchdog, .ai/bin/ai-dashboard, .ai/bin/ai-status, .ai/bin/ai-supervisor, .ai/CURRENT_STATE.md, .ai/WATCHDOG.md, .ai/LAST_REVIEW_SUMMARY.md, .ai/PEER_REVIEW_LOG.md
+  - tests: bash -n .ai/bin/ai-heartbeat .ai/bin/ai-worker-status .ai/bin/ai-control-status .ai/bin/ai-watchdog .ai/bin/ai-dashboard .ai/bin/ai-status .ai/bin/ai-supervisor; bash .ai/bin/ai-supervisor; bash .ai/bin/ai-worker-status; .ai/bin/ai-control-status

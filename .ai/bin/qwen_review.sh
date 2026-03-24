@@ -6,6 +6,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PROMPT_FILE="$REPO_ROOT/.ai/prompts/gemini_review_prompt.md"
 REVIEW_DIR="$REPO_ROOT/.ai/reviews"
 CONTEXT_BUILDER="$REPO_ROOT/.ai/bin/build_review_context.sh"
+LAST_REVIEW_SUMMARY="$REPO_ROOT/.ai/LAST_REVIEW_SUMMARY.md"
 DEFAULT_HOME="/home/daniel"
 OPENROUTER_ENV_FILE="${OPENROUTER_ENV_FILE:-$HOME/.config/glassesai/openrouter.env}"
 mkdir -p "$REVIEW_DIR"
@@ -60,17 +61,100 @@ fi
 
 "$CONTEXT_BUILDER" "$CONTEXT_FILE" >/dev/null
 
+changed_files="$(
+  {
+    git -C "$REPO_ROOT" diff --name-only
+    git -C "$REPO_ROOT" diff --cached --name-only
+    git -C "$REPO_ROOT" ls-files --others --exclude-standard
+  } 2>/dev/null | awk 'NF && !seen[$0]++'
+)"
+
 PROMPT_TEXT="$(
   cat "$PROMPT_FILE"
   printf '\n\n'
+  cat <<'EOF'
+Qwen-specific review requirements:
+
+- Review the changed files first and treat them as the primary scope.
+- Do not return generic architecture advice unless it is directly caused by the changed code.
+- Name the concrete changed files you reviewed.
+- If the review output says "Gemini Review Findings" or fails to mention the changed files, the review is low-signal and failed.
+- If there are no findings, say "no findings" and then list residual risks and untested paths.
+
+Required output sections:
+
+1. Files reviewed
+2. Commands run
+3. Findings
+4. Residual risks or untested paths
+EOF
+  printf '\n\n'
   cat "$CONTEXT_FILE"
 )"
+PROMPT_TEXT_FILE="$(mktemp)"
+printf '%s' "$PROMPT_TEXT" > "$PROMPT_TEXT_FILE"
+trap 'rm -f "$PROMPT_TEXT_FILE"' EXIT
+
+review_quality() {
+  local text_file="$1"
+  if grep -q 'Gemini Review Findings' "$text_file"; then
+    echo "low_signal|wrong_reviewer_label"
+    return
+  fi
+
+  if [[ -z "$changed_files" ]]; then
+    echo "grounded|no_changed_files"
+    return
+  fi
+
+  while IFS= read -r path; do
+    [[ -z "$path" ]] && continue
+    base="$(basename "$path")"
+    if grep -Fq "$path" "$text_file" || grep -Fq "$base" "$text_file"; then
+      echo "grounded|mentions_changed_file"
+      return
+    fi
+  done <<< "$changed_files"
+
+  echo "low_signal|does_not_reference_changed_files"
+}
+
+write_last_review_summary() {
+  local selected_model="$1"
+  local text_output_file="$2"
+  local quality_info quality reason
+  quality_info="$(review_quality "$text_output_file")"
+  quality="${quality_info%%|*}"
+  reason="${quality_info#*|}"
+
+  {
+    echo "# Last Review Summary"
+    echo
+    echo "- Status: completed"
+    echo "- Last reviewer: qwen"
+    echo "- Review timestamp: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+    echo "- Review artifact: \`${TEXT_OUTPUT_FILE#$REPO_ROOT/}\`"
+    echo "- Review context: \`${CONTEXT_FILE#$REPO_ROOT/}\`"
+    echo "- Model used: \`$selected_model\`"
+    echo "- Review quality: $quality"
+    echo "- Review quality reason: $reason"
+    if [[ -n "$changed_files" ]]; then
+      echo "- Reviewed files:"
+      while IFS= read -r path; do
+        [[ -z "$path" ]] && continue
+        echo "  - \`$path\`"
+      done <<< "$changed_files"
+    else
+      echo "- Reviewed files: none detected from git state"
+    fi
+  } > "$LAST_REVIEW_SUMMARY"
+}
 
 build_payload() {
   local selected_model="$1"
   jq -n \
     --arg model "$selected_model" \
-    --arg prompt "$PROMPT_TEXT" \
+    --rawfile prompt "$PROMPT_TEXT_FILE" \
     '{
       model: $model,
       messages: [
@@ -136,3 +220,5 @@ mv "$tmp_response" "$RAW_OUTPUT_FILE"
   echo
   jq -r '.choices[0].message.content // "No review content returned."' "$RAW_OUTPUT_FILE"
 } | tee "$TEXT_OUTPUT_FILE"
+
+write_last_review_summary "$selected_model" "$TEXT_OUTPUT_FILE"

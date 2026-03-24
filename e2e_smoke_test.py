@@ -22,7 +22,7 @@ def main() -> None:
     files_dir = fixture_root / "files"
     files_dir.mkdir(parents=True, exist_ok=True)
 
-    source_image = Path("/home/daniel/Downloads/IMG_3754.JPG")
+    source_image = ROOT / "Test Photos" / "IMG_3810.jpg"
     image_name = "20260315_210000_item.jpg"
     (files_dir / image_name).write_bytes(source_image.read_bytes())
     (files_dir / "media.config").write_text(image_name + "\n", encoding="utf-8")

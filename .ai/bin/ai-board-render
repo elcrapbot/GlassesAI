@@ -8,10 +8,41 @@ STATE_FILE="$AI_DIR/BIG_BOARD_STATE.tsv"
 BOARD_FILE="$AI_DIR/BIG_BOARD.md"
 HEARTBEAT_FILE="$AI_DIR/HEARTBEAT.md"
 EXECUTION_BOARD="$AI_DIR/EXECUTION_BOARD.md"
+NEXT_TASK_RUNNER="$AI_DIR/bin/ai-next-task"
 
 last_heartbeat="$(grep -m1 '^- Last update:' "$HEARTBEAT_FILE" 2>/dev/null | sed 's/^- [^:]*:[[:space:]]*//' || true)"
 if [[ -z "$last_heartbeat" ]]; then
   last_heartbeat="unknown"
+fi
+
+active_task_output=""
+active_task_name=""
+active_task_color=""
+active_task_definition=""
+active_task_next=""
+active_task_worker=""
+active_task_artifact=""
+active_task_stage=""
+active_task_missing=""
+active_task_validation=""
+active_task_blocker=""
+active_task_recommended_next=""
+active_task_progress=""
+
+if [[ -x "$NEXT_TASK_RUNNER" ]]; then
+  active_task_output="$("$NEXT_TASK_RUNNER" 2>/dev/null || true)"
+  active_task_name="$(printf '%s\n' "$active_task_output" | awk -F= '/^next_task=/{print $2; exit}')"
+  active_task_color="$(printf '%s\n' "$active_task_output" | awk -F= '/^status=/{print $2; exit}')"
+  active_task_definition="$(printf '%s\n' "$active_task_output" | awk -F= '/^definition_of_done=/{print substr($0, index($0, "=") + 1); exit}')"
+  active_task_next="$(printf '%s\n' "$active_task_output" | awk -F= '/^next_action=/{print substr($0, index($0, "=") + 1); exit}')"
+  active_task_worker="$(printf '%s\n' "$active_task_output" | awk -F= '/^assigned_worker=/{print $2; exit}')"
+  active_task_artifact="$(printf '%s\n' "$active_task_output" | awk -F= '/^latest_artifact=/{print substr($0, index($0, "=") + 1); exit}')"
+  active_task_stage="$(printf '%s\n' "$active_task_output" | awk -F= '/^stage_reached=/{print substr($0, index($0, "=") + 1); exit}')"
+  active_task_missing="$(printf '%s\n' "$active_task_output" | awk -F= '/^missing_signals=/{print substr($0, index($0, "=") + 1); exit}')"
+  active_task_validation="$(printf '%s\n' "$active_task_output" | awk -F= '/^latest_validation_result=/{print substr($0, index($0, "=") + 1); exit}')"
+  active_task_blocker="$(printf '%s\n' "$active_task_output" | awk -F= '/^blocker=/{print substr($0, index($0, "=") + 1); exit}')"
+  active_task_recommended_next="$(printf '%s\n' "$active_task_output" | awk -F= '/^recommended_next_action=/{print substr($0, index($0, "=") + 1); exit}')"
+  active_task_progress="$(printf '%s\n' "$active_task_output" | awk -F= '/^progress_state=/{print $2; exit}')"
 fi
 
 milestone_rows="$(
@@ -71,4 +102,18 @@ milestone_rows="$(
   printf -- '- Delivery owner: Codex\n'
   printf -- '- Review pressure: Gemini and Qwen\n'
   printf -- '- Foreman mechanism: `EXECUTION_BOARD.md`, `WATCHDOG.md`, `HEARTBEAT.md`, `MAGIC_HOUR.md`, `BIG_BOARD_STATE.tsv`, and `ai-watchdog`\n'
+  if [[ -n "$active_task_name" ]]; then
+    printf '\n## Active Outcome\n\n'
+    printf -- '- Task: [%s] %s\n' "${active_task_color:-unknown}" "$active_task_name"
+    printf -- '- Progress: %s\n' "${active_task_progress:-unknown}"
+    printf -- '- Definition of done: %s\n' "${active_task_definition:-none}"
+    printf -- '- Next action: %s\n' "${active_task_next:-none}"
+    printf -- '- Assigned worker: %s\n' "${active_task_worker:-none}"
+    printf -- '- Latest artifact: %s\n' "${active_task_artifact:-none}"
+    printf -- '- Stage reached: %s\n' "${active_task_stage:-none}"
+    printf -- '- Missing signals: %s\n' "${active_task_missing:-none}"
+    printf -- '- Latest validation: %s\n' "${active_task_validation:-pending}"
+    printf -- '- Blocker: %s\n' "${active_task_blocker:-none}"
+    printf -- '- Recommended next action: %s\n' "${active_task_recommended_next:-none}"
+  fi
 } > "$BOARD_FILE"

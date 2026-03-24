@@ -14,6 +14,8 @@ MAGIC_HOUR="$AI_DIR/MAGIC_HOUR.md"
 DAILY_AGENT_LOG="$AI_DIR/DAILY_AGENT_LOG.md"
 PEER_REVIEW_LOG="$AI_DIR/PEER_REVIEW_LOG.md"
 SUPERVISOR_STATUS="$AI_DIR/SUPERVISOR_STATUS.md"
+CONTROL_STATUS="$AI_DIR/bin/ai-control-status"
+WORKER_STATUS="$AI_DIR/bin/ai-worker-status"
 
 print_section() {
   local title="$1"
@@ -49,6 +51,24 @@ fi
 if [[ -f "$SUPERVISOR_STATUS" ]]; then
   print_section "Supervisor"
   sed -n '1,80p' "$SUPERVISOR_STATUS"
+fi
+
+if [[ -x "$CONTROL_STATUS" ]]; then
+  print_section "Task Outcome"
+  control_output="$("$CONTROL_STATUS")"
+  printf '%s\n' "$control_output" | awk -F= '
+    /^assigned_task=|^assigned_color=|^task_progress_state=|^task_definition_of_done=|^task_next_action=|^task_assigned_worker=|^task_latest_artifact=|^task_stage_reached=|^task_missing_signals=|^task_latest_validation_result=|^task_blocker=|^task_recommended_next_action=/ { print }
+  '
+fi
+
+if [[ -x "$CONTROL_STATUS" ]]; then
+  print_section "Control"
+  "$CONTROL_STATUS"
+fi
+
+if [[ -x "$WORKER_STATUS" ]]; then
+  print_section "Workers"
+  "$WORKER_STATUS"
 fi
 
 if [[ -f "$CURRENT_STATE" ]]; then

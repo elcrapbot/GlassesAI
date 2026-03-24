@@ -14,7 +14,7 @@ from glare import deskew, reduce_glare
 from lookup_engine import PriceResult, parallel_lookup
 from ocr_extractor import extract_identifiers
 from quality import assess_crop_quality
-from retailer_search import search_crop_matches
+from retailer_search import enrich_retailer_matches
 from routing import classify_crop_type
 from runtime import cv2, decode_image_bytes, dependency_report, numpy_available, opencv_available
 from visual_fusion import compute_visual_support, tokenize
@@ -23,6 +23,10 @@ from visual_retrieval import load_reference_catalog, retrieve_visual_candidates
 
 MAX_SCAN_DIMENSION = 1600
 FURTHER_ANALYSIS_CONFIDENCE = 0.6
+VISUAL_LOOKUP_MIN_OCR_CONFIDENCE = 0.45
+VISUAL_LOOKUP_MIN_DETECTION_PRIORITY = 0.2
+VISUAL_LOOKUP_MIN_QUALITY_SCORE = 0.35
+MAX_OCR_CROPS_PER_SCAN = 2
 
 
 @dataclass(slots=True)
@@ -57,6 +61,9 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
     further_analysis: list[dict[str, object]] = []
     search_limit = options.max_item_searches if options.max_item_searches is not None else len(proposals)
     search_limit = max(0, min(search_limit, len(proposals)))
+    marketplace_attempt_count = 0
+    marketplace_eligible_count = 0
+    ocr_crops_used = 0
     reference_corpus = load_reference_catalog()
     retrieval_modes: set[str] = set()
     for index, proposal in enumerate(proposals):
@@ -65,7 +72,15 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
         padded_crop = _extract_box(processed, proposal.box, extra_padding_ratio=0.1)
         whole_image_barcode = processed if index < 2 else None
         barcode = _resolve_barcode(crop, padded_crop=padded_crop, whole_image=whole_image_barcode)
-        identifiers = extract_identifiers(crop)
+        should_run_ocr = proposal.source != "barcode_detector" and ocr_crops_used < MAX_OCR_CROPS_PER_SCAN
+        identifiers = _empty_identifiers(crop)
+        if should_run_ocr:
+            identifiers = extract_identifiers(crop)
+            ocr_crops_used += 1
+        if should_run_ocr and not identifiers.get("ocr_useful") and getattr(padded_crop, "size", 0):
+            padded_identifiers = extract_identifiers(padded_crop)
+            if padded_identifiers.get("ocr_useful"):
+                identifiers = _merge_identifier_preferences(identifiers, padded_identifiers)
         identifiers["upc"] = barcode["value"]
         identifiers["barcode_source"] = barcode["source"]
         identifiers["quality_blockers"] = list(quality.blockers)
@@ -79,18 +94,11 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             crop_type=route.crop_type,
             quality_score=quality.quality_score,
         ).as_dict()
-        retrieval_modes.add(str(visual_result.get("retrieval_mode") or "blocked"))
         identifiers["visual_signal_strength"] = visual_result["visual_signal_strength"]
 
         lookup_candidates = await parallel_lookup(identifiers)
-        retailer_candidates: list[PriceResult] = []
-        if index < search_limit and route.crop_type != "generic_brown_box":
-            retailer_candidates = await search_crop_matches(
-                identifiers,
-                crop_index=index,
-                crop_count=len(proposals),
-            )
-        all_candidates = [*lookup_candidates, *retailer_candidates]
+        retailer_lookup = _empty_retailer_lookup()
+        all_candidates = [*lookup_candidates]
         best_candidate, scored_candidates = choose_best_candidate(identifiers, all_candidates)
         ocr_tokens = tokenize(identifiers.get("ocr_text_raw") or identifiers.get("ocr_text"))
         barcode_count = 1 if identifiers.get("upc") else 0
@@ -110,12 +118,58 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
         }
         visual_lookup_reason = "not_needed"
         if retry_triggered:
-            visual_lookup_result = _run_visual_candidate_lookup(crop)
-            visual_support = compute_visual_support(visual_lookup_result, ocr_tokens, barcode_count)
-            visual_lookup_reason = str(visual_lookup_result.get("reason") or "unknown")
+            if _should_run_visual_lookup(
+                proposal=proposal,
+                quality_score=quality.quality_score,
+                identifiers=identifiers,
+            ):
+                visual_lookup_result = _run_visual_candidate_lookup(crop)
+                visual_result = _promote_external_visual_candidate(
+                    visual_result,
+                    visual_lookup_result,
+                )
+                identifiers["visual_signal_strength"] = visual_result["visual_signal_strength"]
+                visual_support = compute_visual_support(visual_lookup_result, ocr_tokens, barcode_count)
+                visual_lookup_reason = str(visual_lookup_result.get("reason") or "unknown")
+            else:
+                visual_lookup_result = {
+                    "source": "none",
+                    "matches": [],
+                    "top_match": None,
+                    "rank_score": 0.0,
+                    "confidence": 0.0,
+                    "reason": "below_visual_lookup_threshold",
+                }
+                visual_lookup_reason = "below_visual_lookup_threshold"
         identifiers["visual_support_score"] = visual_support["support_score"]
         identifiers["visual_support_status"] = visual_support["visual_status"]
         identifiers["visual_agreement_count"] = len(visual_support["agreement_tokens"])
+        retailer_lookup = _set_retailer_skip_reason(
+            retailer_lookup,
+            skipped_reason=_marketplace_skip_reason(
+                crop_index=index,
+                search_limit=search_limit,
+                route_name=route.crop_type,
+            ),
+        )
+        if bool(retailer_lookup.get("eligible")):
+            marketplace_eligible_count += 1
+            marketplace_attempt_count += 1
+            retailer_lookup = _merge_retailer_lookup(
+                retailer_lookup,
+                await enrich_retailer_matches(
+                    identifiers,
+                    crop_index=index,
+                    crop_count=len(proposals),
+                    best_candidate=best_candidate,
+                    visual_lookup_result=visual_lookup_result,
+                ),
+            )
+            retailer_candidates = _extract_retailer_price_results(retailer_lookup)
+            if retailer_candidates:
+                all_candidates = _dedupe_price_results([*all_candidates, *retailer_candidates])
+                best_candidate, scored_candidates = choose_best_candidate(identifiers, all_candidates)
+        retrieval_modes.add(str(visual_result.get("retrieval_mode") or "blocked"))
 
         retrieval_failure_reason = _choose_retrieval_failure_reason(
             all_candidates,
@@ -164,6 +218,10 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             "ocr_confidence": identifiers.get("ocr_confidence"),
             "ocr_text": identifiers.get("ocr_text"),
             "ocr_text_raw": identifiers.get("ocr_text_raw"),
+            "brand": identifiers.get("brand"),
+            "model": identifiers.get("model"),
+            "identifier_phrase": identifiers.get("identifier_phrase"),
+            "ocr_keywords": identifiers.get("ocr_keywords"),
             "ocr_tokens": ocr_tokens,
             "ocr_token_count": len(ocr_tokens),
             "ocr_engine": identifiers.get("ocr_engine"),
@@ -192,6 +250,7 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             "decision_evidence": decision_evidence,
             "route_reason": route.route_reason,
             "visual_lookup": visual_lookup_result,
+            "retailer_lookup": retailer_lookup,
             "visual_support": visual_support,
             **visual_result,
             "decision": decision,
@@ -224,7 +283,9 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             "width": int(processed.shape[1]),
             "height": int(processed.shape[0]),
             "crop_count": len(proposals),
-            "searched_item_count": search_limit,
+            "searched_item_count": marketplace_attempt_count,
+            "configured_search_limit": search_limit,
+            "marketplace_search_eligible_count": marketplace_eligible_count,
             "further_analysis_count": len(further_analysis),
             "day": options.day,
             "dependencies": dependency_report(),
@@ -241,6 +302,23 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
 async def scan_image_path(path: Path, options: ScanOptions | None = None) -> dict[str, object]:
     options = options or ScanOptions(source_name=path.name)
     return await scan_image_bytes(path.read_bytes(), options)
+
+
+def _empty_identifiers(image: Any) -> dict[str, object]:
+    height = int(image.shape[0]) if getattr(image, "shape", None) is not None else 0
+    width = int(image.shape[1]) if getattr(image, "shape", None) is not None else 0
+    return {
+        "brand": None,
+        "model": None,
+        "ocr_confidence": 0.0,
+        "ocr_text": "",
+        "ocr_text_raw": "",
+        "ocr_engine": "none",
+        "ocr_useful": False,
+        "ocr_blocker": "ocr_skipped_by_scan_budget",
+        "image_width": width,
+        "image_height": height,
+    }
 
 
 def _dump_crop(dump_dir: Path | None, source_name: str | None, index: int, crop: Any) -> Path | None:
@@ -287,6 +365,16 @@ def _resolve_barcode(crop: Any, *, padded_crop: Any, whole_image: Any | None) ->
             source = str(result.get("source") or "unknown")
             return {"value": result["value"], "source": f"{variant_name}:{source}"}
     return {"value": None, "source": None}
+
+
+def _merge_identifier_preferences(primary: dict[str, object], secondary: dict[str, object]) -> dict[str, object]:
+    merged = dict(primary)
+    for key in ("brand", "model", "ocr_text", "ocr_text_raw", "ocr_engine", "ocr_useful", "ocr_blocker"):
+        secondary_value = secondary.get(key)
+        if secondary_value not in (None, "", False):
+            merged[key] = secondary_value
+    merged["ocr_confidence"] = max(_to_float(primary.get("ocr_confidence")), _to_float(secondary.get("ocr_confidence")))
+    return merged
 
 
 def _extract_box(image: Any, box: tuple[int, int, int, int], *, extra_padding_ratio: float) -> Any:
@@ -484,6 +572,185 @@ def _run_visual_candidate_lookup(crop: Any) -> dict[str, object]:
     finally:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
+
+
+def _should_run_visual_lookup(
+    *,
+    proposal: CropProposal,
+    quality_score: float,
+    identifiers: dict[str, object],
+) -> bool:
+    ocr_confidence = _to_float(identifiers.get("ocr_confidence"))
+    if ocr_confidence >= VISUAL_LOOKUP_MIN_OCR_CONFIDENCE:
+        return True
+    detection_priority = _to_float(getattr(proposal, "priority", 0.0))
+    return (
+        detection_priority >= VISUAL_LOOKUP_MIN_DETECTION_PRIORITY
+        and quality_score >= VISUAL_LOOKUP_MIN_QUALITY_SCORE
+    )
+
+
+def _empty_retailer_lookup() -> dict[str, object]:
+    return {
+        "top_match": None,
+        "alternative_matches": [],
+        "providers_checked": [],
+        "cache_hit": False,
+        "lookup_path": [],
+        "raw_provider_summaries": [],
+        "price_results": [],
+        "attempted": False,
+        "eligible": False,
+        "query": None,
+        "skipped_reason": None,
+    }
+
+
+def _extract_retailer_price_results(payload: dict[str, object]) -> list[PriceResult]:
+    items = payload.get("price_results")
+    if not isinstance(items, list):
+        return []
+    return [item for item in items if isinstance(item, PriceResult)]
+
+
+def _merge_retailer_lookup(current: dict[str, object], new: dict[str, object]) -> dict[str, object]:
+    merged = _empty_retailer_lookup()
+    merged["providers_checked"] = list(dict.fromkeys([
+        *[str(item) for item in current.get("providers_checked", []) if isinstance(item, str)],
+        *[str(item) for item in new.get("providers_checked", []) if isinstance(item, str)],
+    ]))
+    merged["cache_hit"] = bool(current.get("cache_hit")) or bool(new.get("cache_hit"))
+    merged["attempted"] = bool(current.get("attempted")) or bool(new.get("attempted"))
+    merged["eligible"] = bool(current.get("eligible")) or bool(new.get("eligible"))
+    merged["query"] = current.get("query") or new.get("query")
+    merged["lookup_path"] = [
+        *[item for item in current.get("lookup_path", []) if isinstance(item, str)],
+        *[item for item in new.get("lookup_path", []) if isinstance(item, str)],
+    ]
+    merged["raw_provider_summaries"] = [
+        *[item for item in current.get("raw_provider_summaries", []) if isinstance(item, dict)],
+        *[item for item in new.get("raw_provider_summaries", []) if isinstance(item, dict)],
+    ]
+    combined_price_results = [
+        *[item for item in current.get("price_results", []) if isinstance(item, PriceResult)],
+        *[item for item in new.get("price_results", []) if isinstance(item, PriceResult)],
+    ]
+    merged["price_results"] = _dedupe_price_results(combined_price_results)
+
+    candidates: list[dict[str, object]] = []
+    for source in (current, new):
+        top_match = source.get("top_match")
+        if isinstance(top_match, dict):
+            candidates.append(top_match)
+        alternatives = source.get("alternative_matches")
+        if isinstance(alternatives, list):
+            candidates.extend(item for item in alternatives if isinstance(item, dict))
+    candidates.sort(key=lambda item: _to_float(item.get("confidence")), reverse=True)
+    if candidates:
+        merged["top_match"] = candidates[0]
+        merged["alternative_matches"] = candidates[1:4]
+    skipped_reason = current.get("skipped_reason") or new.get("skipped_reason")
+    merged["skipped_reason"] = str(skipped_reason) if isinstance(skipped_reason, str) and skipped_reason else None
+    return merged
+
+
+def _dedupe_price_results(results: list[PriceResult]) -> list[PriceResult]:
+    deduped: list[PriceResult] = []
+    seen: set[tuple[str, str, str | None]] = set()
+    for item in results:
+        key = (item.source, item.product_name, item.page_url)
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(item)
+    return deduped
+
+
+def _promote_external_visual_candidate(
+    visual_result: dict[str, object],
+    visual_lookup_result: dict[str, object] | None,
+) -> dict[str, object]:
+    if not isinstance(visual_lookup_result, dict):
+        return visual_result
+
+    matches = visual_lookup_result.get("matches")
+    if not isinstance(matches, list) or not matches:
+        return visual_result
+
+    source = str(visual_lookup_result.get("source") or "").strip() or "external_visual"
+    top_match = str(visual_lookup_result.get("top_match") or "").strip()
+    signal_strength = max(
+        _to_float(visual_result.get("visual_signal_strength")),
+        _to_float(visual_lookup_result.get("confidence") or visual_lookup_result.get("rank_score")),
+    )
+    if signal_strength <= 0.0:
+        return visual_result
+
+    promoted_candidates: list[dict[str, object]] = []
+    for match in matches[:5]:
+        if not isinstance(match, dict):
+            continue
+        title = " ".join(str(match.get("title") or "").split())
+        if not title:
+            continue
+        promoted_candidates.append(
+            {
+                "product_id": None,
+                "product_name": title,
+                "similarity": _to_float(match.get("confidence") or match.get("rank_score")),
+                "source": source,
+                "image_path": match.get("thumbnail"),
+                "metadata": {
+                    "link": match.get("link"),
+                    "rank": match.get("rank"),
+                    "provider_reason": visual_lookup_result.get("reason"),
+                },
+            }
+        )
+
+    if not promoted_candidates:
+        return visual_result
+
+    best_candidate = promoted_candidates[0]
+    merged = dict(visual_result)
+    merged["visual_candidates"] = promoted_candidates
+    merged["visual_signal_strength"] = round(signal_strength, 3)
+    merged["best_visual_candidate"] = best_candidate
+    merged["visual_blocker"] = None
+    merged["retrieval_mode"] = "live"
+    merged["retrieval_failure_reason"] = None
+    if not merged.get("reference_corpus_size"):
+        merged["reference_corpus_size"] = 0
+    if top_match:
+        merged["visual_top_match"] = top_match
+    return merged
+
+
+def _to_float(value: object) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _marketplace_skip_reason(*, crop_index: int, search_limit: int, route_name: str) -> str | None:
+    if crop_index >= search_limit:
+        return "search_limit_reached"
+    if route_name == "generic_brown_box":
+        return "retrieval_disabled_by_route"
+    return None
+
+
+def _set_retailer_skip_reason(payload: dict[str, object], *, skipped_reason: str | None) -> dict[str, object]:
+    if skipped_reason is None:
+        updated = dict(payload)
+        updated["eligible"] = True
+        updated["skipped_reason"] = None
+        return updated
+    updated = dict(payload)
+    updated["eligible"] = False
+    updated["skipped_reason"] = skipped_reason
+    return updated
 
 
 def _crop_has_meaningful_extraction(crop_result: dict[str, object]) -> bool:
