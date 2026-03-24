@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "bridge"))
 sys.path.insert(0, str(ROOT / "scanner-api"))
 
-from llm_bridge.scanner_client import bridge_latest_media_to_scanner
-from main import ScanHandoffRequest, scan_handoff
+from llm_bridge.scanner_client import bridge_latest_media_to_scanner  # noqa: E402
+from main import ScanHandoffRequest, scan_handoff  # noqa: E402
 
 
 def main() -> None:
@@ -67,6 +67,7 @@ def main() -> None:
             host,
             download_dir=download_dir,
             scanner_base_url=scanner_base,
+            scanner_timeout=120.0,
         )
         print(
             json.dumps(
@@ -74,14 +75,10 @@ def main() -> None:
                     "local_path_exists": Path(result.local_path).is_file(),
                     "selected_filename": result.media_selection.filename,
                     "scanner_delivered": (
-                        result.scanner_submission.delivered
-                        if result.scanner_submission
-                        else None
+                        result.scanner_submission.delivered if result.scanner_submission else None
                     ),
                     "scanner_status": (
-                        result.scanner_submission.status_code
-                        if result.scanner_submission
-                        else None
+                        result.scanner_submission.status_code if result.scanner_submission else None
                     ),
                     "summary_speech": (
                         (result.scanner_submission.response_json or {}).get("summary_speech")

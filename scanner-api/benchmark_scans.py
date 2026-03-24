@@ -4,7 +4,6 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
-from typing import Any
 
 from scan_core import ScanOptions, scan_image_path
 
@@ -12,11 +11,15 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the scanner against a file or folder and save comparable benchmark artifacts")
+    parser = argparse.ArgumentParser(
+        description="Run the scanner against a file or folder and save comparable benchmark artifacts"
+    )
     parser.add_argument("input_path", type=Path, help="Image file or directory of images")
     parser.add_argument("--output-dir", type=Path, default=Path("benchmark-results"))
     parser.add_argument("--day", default="default")
-    parser.add_argument("--dump-crops", action="store_true", help="Dump crop images under the output directory")
+    parser.add_argument(
+        "--dump-crops", action="store_true", help="Dump crop images under the output directory"
+    )
     args = parser.parse_args()
 
     input_path = args.input_path.expanduser().resolve()
@@ -90,7 +93,12 @@ def summarize_result(image_path: Path, result: dict[str, object]) -> dict[str, o
             continue
         if crop.get("ocr_text"):
             useful_ocr_crops += 1
-        if crop.get("upc") or crop.get("brand") or crop.get("model") or crop.get("identifier_phrase"):
+        if (
+            crop.get("upc")
+            or crop.get("brand")
+            or crop.get("model")
+            or crop.get("identifier_phrase")
+        ):
             useful_identifier_crops += 1
         if crop.get("upc"):
             barcode_hits += 1
@@ -131,7 +139,9 @@ def summarize_result(image_path: Path, result: dict[str, object]) -> dict[str, o
         "marketplace_hits": marketplace_hits,
         "visual_candidate_crops": visual_candidate_crops,
         "useful_identifier_crops": useful_identifier_crops,
-        "top_retrieval_blocker": max(blocker_counts, key=blocker_counts.get) if blocker_counts else "",
+        "top_retrieval_blocker": max(blocker_counts, key=blocker_counts.get)
+        if blocker_counts
+        else "",
     }
     row["failure_class"] = classify_failure(row)
     return row
@@ -235,9 +245,16 @@ def classify_failure(row: dict[str, object]) -> str:
         return "resolved"
     if _to_int(row.get("barcode_hits")) == 0 and _to_int(row.get("useful_ocr_crops")) == 0:
         return "barcode_ocr_gap"
-    if _to_int(row.get("barcode_hits")) == 0 and _to_int(row.get("brand_hits")) == 0 and _to_int(row.get("model_hits")) == 0:
+    if (
+        _to_int(row.get("barcode_hits")) == 0
+        and _to_int(row.get("brand_hits")) == 0
+        and _to_int(row.get("model_hits")) == 0
+    ):
         return "ocr_gap"
-    if _to_int(row.get("marketplace_attempts")) == 0 and str(row.get("retrieval_mode") or "") != "live":
+    if (
+        _to_int(row.get("marketplace_attempts")) == 0
+        and str(row.get("retrieval_mode") or "") != "live"
+    ):
         return "retrieval_gap"
     return "decision_gap"
 

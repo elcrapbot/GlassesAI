@@ -92,9 +92,7 @@ def parse_media_config(document: str) -> list[MediaConfigEntry]:
         if not candidate or candidate.startswith("#"):
             continue
         parts = tuple(
-            part.strip()
-            for part in candidate.replace("\t", ",").split(",")
-            if part.strip()
+            part.strip() for part in candidate.replace("\t", ",").split(",") if part.strip()
         )
         filename = _select_filename(parts)
         if filename:
@@ -108,9 +106,7 @@ def list_media_candidates(entries: list[MediaConfigEntry]) -> list[MediaCandidat
 
 def list_image_candidates(entries: list[MediaConfigEntry]) -> list[MediaCandidate]:
     return [
-        candidate
-        for candidate in list_media_candidates(entries)
-        if candidate.media_kind == "image"
+        candidate for candidate in list_media_candidates(entries) if candidate.media_kind == "image"
     ]
 
 
@@ -292,9 +288,7 @@ def _extract_sequence(filename: str) -> int | None:
 
 def _candidate_sort_key(candidate: MediaCandidate) -> tuple[float, int, int]:
     timestamp_score = (
-        candidate.timestamp.timestamp()
-        if candidate.timestamp is not None
-        else float("-inf")
+        candidate.timestamp.timestamp() if candidate.timestamp is not None else float("-inf")
     )
     sequence_score = candidate.sequence if candidate.sequence is not None else -1
     return (timestamp_score, sequence_score, candidate.index)

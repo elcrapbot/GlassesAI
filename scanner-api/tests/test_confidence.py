@@ -39,13 +39,17 @@ class ConfidenceCalibrationTests(unittest.TestCase):
             confidence=0.88,
         )
 
-        best, scored = choose_best_candidate(identifiers, [marketplace_candidate, barcode_candidate])
+        best, scored = choose_best_candidate(
+            identifiers, [marketplace_candidate, barcode_candidate]
+        )
 
         self.assertEqual(best["source_type"], "lookup")
         self.assertGreater(scored[1]["confidence"], scored[0]["confidence"])
         self.assertGreaterEqual(best["confidence"], 0.9)
 
-    def test_marketplace_candidate_with_visual_only_support_stays_below_analysis_threshold(self) -> None:
+    def test_marketplace_candidate_with_visual_only_support_stays_below_analysis_threshold(
+        self,
+    ) -> None:
         identifiers = {
             "upc": None,
             "ocr_text": "humidifier",

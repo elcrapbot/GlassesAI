@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
 
 @dataclass(slots=True)
@@ -49,7 +48,9 @@ def build_decision_evidence(
     if isinstance(visual_support, dict):
         agreement_tokens = visual_support.get("agreement_tokens")
         if isinstance(agreement_tokens, list) and agreement_tokens:
-            evidence.append(f"visual and ocr agreed on tokens: {', '.join(str(token) for token in agreement_tokens)}")
+            evidence.append(
+                f"visual and ocr agreed on tokens: {', '.join(str(token) for token in agreement_tokens)}"
+            )
         visual_status = _clean_text(visual_support.get("visual_status"))
         if visual_status and visual_status != "NONE":
             evidence.append(f"visual support status {visual_status}")
@@ -63,7 +64,8 @@ def build_decision_evidence(
             evidence.append(f"candidate source type {source_type}")
 
     if (
-        _clean_text(best_candidate.get("source_type")) in {"marketplace_enrichment", "retailer_search"}
+        _clean_text(best_candidate.get("source_type"))
+        in {"marketplace_enrichment", "retailer_search"}
         and confidence < 0.65
     ):
         evidence.append("advisory marketplace candidate remained below confidence threshold")
@@ -91,7 +93,11 @@ def _clean_text(value: object) -> str:
 
 
 def _tokenize(text: str) -> list[str]:
-    return ["".join(ch for ch in raw.lower() if ch.isalnum()) for raw in text.split() if any(ch.isalnum() for ch in raw)]
+    return [
+        "".join(ch for ch in raw.lower() if ch.isalnum())
+        for raw in text.split()
+        if any(ch.isalnum() for ch in raw)
+    ]
 
 
 def _to_float(value: object) -> float:

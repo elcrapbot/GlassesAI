@@ -21,7 +21,9 @@ def score_candidate(
     quality_score = _to_float(identifiers.get("crop_quality_score"))
     quality_blockers = identifiers.get("quality_blockers")
     candidate_name = _clean_token(candidate.product_name)
-    overlap_score = _token_overlap_score(ocr_text, candidate_name) if ocr_text and candidate_name else 0.0
+    overlap_score = (
+        _token_overlap_score(ocr_text, candidate_name) if ocr_text and candidate_name else 0.0
+    )
     brand_supported = bool(brand and candidate_name and brand.lower() in candidate_name.lower())
     model_supported = bool(model and candidate_name and model.lower() in candidate_name.lower())
     advisory_source = candidate.source_type in {"retailer_search", "marketplace_enrichment"}
@@ -87,7 +89,13 @@ def score_candidate(
     elif advisory_source:
         if not upc and not model_supported and overlap_score < 0.25 and visual_agreement_count == 0:
             final_confidence = min(final_confidence, 0.45)
-        elif not upc and not model_supported and overlap_score < 0.4 and not brand_supported and ocr_confidence < 0.65:
+        elif (
+            not upc
+            and not model_supported
+            and overlap_score < 0.4
+            and not brand_supported
+            and ocr_confidence < 0.65
+        ):
             final_confidence = min(final_confidence, 0.55)
     return {
         "confidence": final_confidence,

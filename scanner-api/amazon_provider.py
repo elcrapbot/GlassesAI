@@ -12,7 +12,6 @@ from typing import Any
 from urllib import error, request
 
 from dotenv import load_dotenv
-
 from marketplace_providers import (
     MarketplaceProvider,
     ProviderMalformedResponseError,
@@ -138,7 +137,9 @@ class _AmazonLegacyPaapiAdapter:
                 payload_hash,
             ]
         )
-        credential_scope = f"{date_stamp}/{self._credentials.region}/ProductAdvertisingAPI/aws4_request"
+        credential_scope = (
+            f"{date_stamp}/{self._credentials.region}/ProductAdvertisingAPI/aws4_request"
+        )
         string_to_sign = "\n".join(
             [
                 "AWS4-HMAC-SHA256",
@@ -153,7 +154,9 @@ class _AmazonLegacyPaapiAdapter:
             self._credentials.region,
             "ProductAdvertisingAPI",
         )
-        signature = hmac.new(signing_key, string_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
+        signature = hmac.new(
+            signing_key, string_to_sign.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
         authorization = (
             "AWS4-HMAC-SHA256 "
             f"Credential={self._credentials.access_key}/{credential_scope}, "
@@ -223,23 +226,52 @@ def _normalize_amazon_item(
     asin = clean_text(item.get("ASIN")) or ""
     detail_page_url = clean_text(item.get("DetailPageURL"))
     item_info = item.get("ItemInfo") if isinstance(item.get("ItemInfo"), dict) else {}
-    title = clean_text(((item_info.get("Title") or {}) if isinstance(item_info, dict) else {}).get("DisplayValue")) or asin
+    title = (
+        clean_text(
+            ((item_info.get("Title") or {}) if isinstance(item_info, dict) else {}).get(
+                "DisplayValue"
+            )
+        )
+        or asin
+    )
     byline = item_info.get("ByLineInfo") if isinstance(item_info, dict) else {}
-    item_brand = clean_text(((byline.get("Brand") or {}) if isinstance(byline, dict) else {}).get("DisplayValue"))
-    model_number = clean_text(((item_info.get("ManufactureInfo") or {}) if isinstance(item_info, dict) else {}).get("Model"))
+    item_brand = clean_text(
+        ((byline.get("Brand") or {}) if isinstance(byline, dict) else {}).get("DisplayValue")
+    )
+    model_number = clean_text(
+        ((item_info.get("ManufactureInfo") or {}) if isinstance(item_info, dict) else {}).get(
+            "Model"
+        )
+    )
     images = item.get("Images") if isinstance(item.get("Images"), dict) else {}
     primary = images.get("Primary") if isinstance(images, dict) else {}
     large = primary.get("Large") if isinstance(primary, dict) else {}
     image_url = clean_text(large.get("URL"))
     offers = item.get("OffersV2") if isinstance(item.get("OffersV2"), dict) else item.get("Offers")
     listing = _first_listing(offers)
-    price = to_float(((listing.get("Price") or {}) if isinstance(listing, dict) else {}).get("Amount"))
-    currency = clean_text(((listing.get("Price") or {}) if isinstance(listing, dict) else {}).get("Currency"))
-    availability = clean_text(((listing.get("Availability") or {}) if isinstance(listing, dict) else {}).get("Message"))
-    customer_reviews = item.get("CustomerReviews") if isinstance(item.get("CustomerReviews"), dict) else {}
-    rating = to_float((customer_reviews.get("StarRating") or {}).get("Value")) if isinstance(customer_reviews, dict) else None
-    review_count = to_int(customer_reviews.get("Count")) if isinstance(customer_reviews, dict) else None
-    confidence = confidence_from_match(query=query, title=title, brand=brand or item_brand, model=model or model_number, upc=upc)
+    price = to_float(
+        ((listing.get("Price") or {}) if isinstance(listing, dict) else {}).get("Amount")
+    )
+    currency = clean_text(
+        ((listing.get("Price") or {}) if isinstance(listing, dict) else {}).get("Currency")
+    )
+    availability = clean_text(
+        ((listing.get("Availability") or {}) if isinstance(listing, dict) else {}).get("Message")
+    )
+    customer_reviews = (
+        item.get("CustomerReviews") if isinstance(item.get("CustomerReviews"), dict) else {}
+    )
+    rating = (
+        to_float((customer_reviews.get("StarRating") or {}).get("Value"))
+        if isinstance(customer_reviews, dict)
+        else None
+    )
+    review_count = (
+        to_int(customer_reviews.get("Count")) if isinstance(customer_reviews, dict) else None
+    )
+    confidence = confidence_from_match(
+        query=query, title=title, brand=brand or item_brand, model=model or model_number, upc=upc
+    )
     return NormalizedProduct(
         provider="amazon",
         provider_product_id=asin,
@@ -280,7 +312,11 @@ def _resources() -> list[str]:
 
 
 def _amazon_marketplace(host: str) -> str:
-    return "www.amazon.com" if host.endswith(".com") else f"https://{host.replace('webservices.', 'www.')}"
+    return (
+        "www.amazon.com"
+        if host.endswith(".com")
+        else f"https://{host.replace('webservices.', 'www.')}"
+    )
 
 
 def _sign(key: bytes, msg: str) -> bytes:

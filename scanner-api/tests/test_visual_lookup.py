@@ -11,8 +11,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from visual_lookup import (
-    _VisualLookupError,
     _build_cache_key,
+    _VisualLookupError,
     encode_image_to_base64,
     run_visual_lookup,
     search_bing_visual,
@@ -64,7 +64,9 @@ class VisualLookupTests(unittest.TestCase):
             handle.write(b"fixture")
             handle.flush()
             with patch.dict(os.environ, {"SERPAPI_API_KEY": "fixture"}, clear=True):
-                with patch("visual_lookup._request_json", side_effect=_VisualLookupError("timeout")):
+                with patch(
+                    "visual_lookup._request_json", side_effect=_VisualLookupError("timeout")
+                ):
                     result = search_google_lens(handle.name)
         self.assertEqual(result["reason"], "timeout")
         self.assertEqual(result["matches"], [])
@@ -82,7 +84,15 @@ class VisualLookupTests(unittest.TestCase):
             handle.flush()
             with (
                 patch.dict(os.environ, {"SERPAPI_API_KEY": "fixture"}, clear=True),
-                patch("visual_lookup._read_cached_result", return_value={"source": "google_lens", "matches": [], "reason": "cached", "cache_hit": True}),
+                patch(
+                    "visual_lookup._read_cached_result",
+                    return_value={
+                        "source": "google_lens",
+                        "matches": [],
+                        "reason": "cached",
+                        "cache_hit": True,
+                    },
+                ),
                 patch("visual_lookup._request_json") as request_mock,
             ):
                 result = search_google_lens(handle.name)

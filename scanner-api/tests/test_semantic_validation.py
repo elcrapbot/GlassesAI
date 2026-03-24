@@ -4,8 +4,9 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-
-VALIDATOR_PATH = Path(__file__).resolve().parents[2] / ".ai" / "bin" / "validate_multi_item_crop_semantics.py"
+VALIDATOR_PATH = (
+    Path(__file__).resolve().parents[2] / ".ai" / "bin" / "validate_multi_item_crop_semantics.py"
+)
 SPEC = importlib.util.spec_from_file_location("validate_multi_item_crop_semantics", VALIDATOR_PATH)
 assert SPEC is not None
 MODULE = importlib.util.module_from_spec(SPEC)
@@ -24,10 +25,15 @@ class SemanticValidationTests(unittest.TestCase):
                     "quality_blockers": [],
                     "candidate_matches": [],
                     "retrieval_failure_reason": "reference_corpus_missing",
-                    "decision": {"action": "skip", "evidence": ["retrieval blocker: reference_corpus_missing"]},
+                    "decision": {
+                        "action": "skip",
+                        "evidence": ["retrieval blocker: reference_corpus_missing"],
+                    },
                 }
             ],
-            "decisions": [{"action": "skip", "evidence": ["retrieval blocker: reference_corpus_missing"]}],
+            "decisions": [
+                {"action": "skip", "evidence": ["retrieval blocker: reference_corpus_missing"]}
+            ],
         }
 
         outcome = MODULE.evaluate_payload(payload)
@@ -45,10 +51,15 @@ class SemanticValidationTests(unittest.TestCase):
                     "quality_blockers": [],
                     "candidate_matches": [],
                     "retrieval_failure_reason": "",
-                    "decision": {"action": "skip", "evidence": ["skip because no retrieval path succeeded"]},
+                    "decision": {
+                        "action": "skip",
+                        "evidence": ["skip because no retrieval path succeeded"],
+                    },
                 }
             ],
-            "decisions": [{"action": "skip", "evidence": ["skip because no retrieval path succeeded"]}],
+            "decisions": [
+                {"action": "skip", "evidence": ["skip because no retrieval path succeeded"]}
+            ],
         }
 
         outcome = MODULE.evaluate_payload(payload)
@@ -67,10 +78,15 @@ class SemanticValidationTests(unittest.TestCase):
                     "candidate_matches": [{"product_name": "Fixture Item"}],
                     "retrieval_failure_reason": None,
                     "decision_evidence": ["barcode matched identifier 1588913761141"],
-                    "decision": {"action": "possible", "evidence": ["barcode matched identifier 1588913761141"]},
+                    "decision": {
+                        "action": "possible",
+                        "evidence": ["barcode matched identifier 1588913761141"],
+                    },
                 }
             ],
-            "decisions": [{"action": "possible", "evidence": ["barcode matched identifier 1588913761141"]}],
+            "decisions": [
+                {"action": "possible", "evidence": ["barcode matched identifier 1588913761141"]}
+            ],
         }
 
         outcome = MODULE.evaluate_payload(payload)

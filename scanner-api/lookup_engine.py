@@ -83,7 +83,9 @@ async def parallel_lookup(identifiers: dict[str, object]) -> list[PriceResult]:
             item_barcode = _normalize_barcode(item.get("barcode"))
             if item_barcode != barcode:
                 continue
-            matches.append(_build_catalog_result(item, match_type="exact_barcode", default_confidence=1.0))
+            matches.append(
+                _build_catalog_result(item, match_type="exact_barcode", default_confidence=1.0)
+            )
         if matches:
             return matches
 
@@ -215,7 +217,9 @@ def _to_confidence(value: object, *, default: float = 0.0) -> float:
     return default
 
 
-def _lookup_by_text(identifiers: dict[str, object], catalog: list[dict[str, object]]) -> list[PriceResult]:
+def _lookup_by_text(
+    identifiers: dict[str, object], catalog: list[dict[str, object]]
+) -> list[PriceResult]:
     query_parts = [
         _clean_text(identifiers.get("brand")),
         _clean_text(identifiers.get("model")),
@@ -234,7 +238,9 @@ def _lookup_by_text(identifiers: dict[str, object], catalog: list[dict[str, obje
         name_tokens = set(_tokenize(name))
         if not name_tokens:
             continue
-        overlap = len(query_tokens.intersection(name_tokens)) / max(len(query_tokens.union(name_tokens)), 1)
+        overlap = len(query_tokens.intersection(name_tokens)) / max(
+            len(query_tokens.union(name_tokens)), 1
+        )
         if overlap < 0.25:
             continue
         confidence = 0.3 + (overlap * 0.45)

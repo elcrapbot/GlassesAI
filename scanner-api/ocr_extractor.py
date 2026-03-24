@@ -25,8 +25,15 @@ GENERIC_BRAND_WORDS = {
     "original",
 }
 MODEL_LABELS = {"model", "mdl", "item", "sku"}
-EASYOCR_ENABLED = os.getenv("SCANNER_ENABLE_EASYOCR", "").strip().lower() in {"1", "true", "yes", "on"}
-OCR_PHRASE_STOPWORDS = NOISE_WORDS | GENERIC_BRAND_WORDS | {"made", "from", "with", "size", "small", "large"}
+EASYOCR_ENABLED = os.getenv("SCANNER_ENABLE_EASYOCR", "").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
+OCR_PHRASE_STOPWORDS = (
+    NOISE_WORDS | GENERIC_BRAND_WORDS | {"made", "from", "with", "size", "small", "large"}
+)
 
 
 def extract_identifiers(image: Any) -> dict[str, object]:

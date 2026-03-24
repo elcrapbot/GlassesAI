@@ -9,7 +9,6 @@ from typing import Any
 from urllib import error, parse, request
 
 from dotenv import load_dotenv
-
 from marketplace_providers import (
     MarketplaceProvider,
     ProviderMalformedResponseError,
@@ -30,7 +29,9 @@ class WalmartProvider(MarketplaceProvider):
     provider_name = "walmart"
 
     def is_configured(self) -> bool:
-        return _provider_enabled("ENABLE_WALMART_PROVIDER") and bool(os.getenv("WALMART_API_KEY", "").strip())
+        return _provider_enabled("ENABLE_WALMART_PROVIDER") and bool(
+            os.getenv("WALMART_API_KEY", "").strip()
+        )
 
     def search_product(
         self,
@@ -65,7 +66,11 @@ class WalmartProvider(MarketplaceProvider):
         response = self._request_json(f"/v3/items/{parse.quote(product_id)}")
         if not isinstance(response, dict):
             return None
-        item = response.get("ItemResponse") if isinstance(response.get("ItemResponse"), dict) else response
+        item = (
+            response.get("ItemResponse")
+            if isinstance(response.get("ItemResponse"), dict)
+            else response
+        )
         if not isinstance(item, dict):
             return None
         return _normalize_walmart_item(item, query=product_id)
@@ -120,7 +125,9 @@ def _normalize_walmart_item(
     model: str | None = None,
 ) -> NormalizedProduct:
     product_id = clean_text(item.get("itemId") or item.get("usItemId") or item.get("sku")) or ""
-    title = clean_text(item.get("productName") or item.get("name") or item.get("title")) or product_id
+    title = (
+        clean_text(item.get("productName") or item.get("name") or item.get("title")) or product_id
+    )
     item_brand = clean_text(item.get("brand") or item.get("brandName"))
     price_info = item.get("price") if isinstance(item.get("price"), dict) else {}
     image_info = item.get("images") if isinstance(item.get("images"), list) else []
@@ -133,8 +140,16 @@ def _normalize_walmart_item(
     model_number = clean_text(item.get("modelNumber") or item.get("model"))
     item_upc = clean_text(item.get("upc") or item.get("gtin"))
     product_url = clean_text(item.get("productUrl") or item.get("canonicalUrl"))
-    image_url = clean_text(first_image.get("url") or item.get("primaryImageUrl") or item.get("imageUrl"))
-    confidence = confidence_from_match(query=query, title=title, brand=brand or item_brand, model=model or model_number, upc=upc or item_upc)
+    image_url = clean_text(
+        first_image.get("url") or item.get("primaryImageUrl") or item.get("imageUrl")
+    )
+    confidence = confidence_from_match(
+        query=query,
+        title=title,
+        brand=brand or item_brand,
+        model=model or model_number,
+        upc=upc or item_upc,
+    )
     return NormalizedProduct(
         provider="walmart",
         provider_product_id=product_id,

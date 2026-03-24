@@ -50,12 +50,16 @@ class OcrExtractorTests(unittest.TestCase):
         self.assertEqual(normalize_ocr_text("Acme   Acme   H100"), "Acme H100")
 
     def test_extract_identifier_phrase_prefers_brand_model_then_keywords(self) -> None:
-        phrase = extract_identifier_phrase("Acme H100 replacement filter pack", brand="Acme", model="H100")
+        phrase = extract_identifier_phrase(
+            "Acme H100 replacement filter pack", brand="Acme", model="H100"
+        )
 
         self.assertEqual(phrase, "Acme H100 replacement filter")
 
     def test_extract_keywords_filters_noise(self) -> None:
-        self.assertEqual(extract_keywords("item premium Acme filter model H100"), ["Acme", "filter", "H100"])
+        self.assertEqual(
+            extract_keywords("item premium Acme filter model H100"), ["Acme", "filter", "H100"]
+        )
 
 
 if __name__ == "__main__":

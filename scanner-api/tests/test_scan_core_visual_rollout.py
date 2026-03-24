@@ -82,11 +82,19 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             patch.object(
                 scan_core,
                 "_merge_proposals_with_barcode_regions",
-                return_value=[CropProposal(box=(0, 0, 20, 20), crop=fake_image, source="contour", priority=1.0)],
+                return_value=[
+                    CropProposal(
+                        box=(0, 0, 20, 20), crop=fake_image, source="contour", priority=1.0
+                    )
+                ],
             ),
             patch.object(scan_core, "assess_crop_quality", return_value=_quality()),
             patch.object(scan_core, "_extract_box", return_value=fake_image),
-            patch.object(scan_core, "_resolve_barcode", return_value={"value": barcode, "source": "fixture" if barcode else None}),
+            patch.object(
+                scan_core,
+                "_resolve_barcode",
+                return_value={"value": barcode, "source": "fixture" if barcode else None},
+            ),
             patch.object(
                 scan_core,
                 "extract_identifiers",
@@ -103,11 +111,17 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             patch.object(scan_core, "classify_crop_type", return_value=_route()),
             patch.object(scan_core, "retrieve_visual_candidates", return_value=_visual_result()),
             patch.object(scan_core, "parallel_lookup", AsyncMock(return_value=[])),
-            patch.object(scan_core, "enrich_retailer_matches", AsyncMock(return_value=scan_core._empty_retailer_lookup())),
+            patch.object(
+                scan_core,
+                "enrich_retailer_matches",
+                AsyncMock(return_value=scan_core._empty_retailer_lookup()),
+            ),
             patch.object(scan_core, "choose_best_candidate", return_value=_best_candidate()),
             patch.object(scan_core, "build_decision_evidence", return_value=["fixture evidence"]),
             patch.object(scan_core, "make_decision", AsyncMock(return_value=decision)),
-            patch.object(scan_core, "_run_visual_candidate_lookup", return_value=visual_lookup_result) as lookup_mock,
+            patch.object(
+                scan_core, "_run_visual_candidate_lookup", return_value=visual_lookup_result
+            ) as lookup_mock,
         ):
             result = asyncio.run(scan_core.scan_image_bytes(b"fixture"))
         result["lookup_called"] = lookup_mock.called
@@ -117,8 +131,19 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
         result = self._run_scan(
             ocr_text="",
             barcode="1234567890123",
-            visual_lookup_result={"source": "none", "matches": [], "top_match": None, "rank_score": 0.0, "reason": "unused"},
-            decision={"action": "possible", "speech": "Possible hit.", "detail": "fixture", "evidence": ["barcode"]},
+            visual_lookup_result={
+                "source": "none",
+                "matches": [],
+                "top_match": None,
+                "rank_score": 0.0,
+                "reason": "unused",
+            },
+            decision={
+                "action": "possible",
+                "speech": "Possible hit.",
+                "detail": "fixture",
+                "evidence": ["barcode"],
+            },
         )
 
         crop = result["crops"][0]
@@ -132,8 +157,19 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
         result = self._run_scan(
             ocr_text="blurred label",
             barcode=None,
-            visual_lookup_result={"source": "none", "matches": [], "top_match": None, "rank_score": 0.0, "reason": "missing_serpapi_key"},
-            decision={"action": "skip", "speech": None, "detail": None, "evidence": ["weak signal"]},
+            visual_lookup_result={
+                "source": "none",
+                "matches": [],
+                "top_match": None,
+                "rank_score": 0.0,
+                "reason": "missing_serpapi_key",
+            },
+            decision={
+                "action": "skip",
+                "speech": None,
+                "detail": None,
+                "evidence": ["weak signal"],
+            },
         )
 
         crop = result["crops"][0]
@@ -148,13 +184,20 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             barcode=None,
             visual_lookup_result={
                 "source": "google_lens",
-                "matches": [{"title": "Acme Coffee Pods", "rank": 1, "rank_score": 0.85, "confidence": 0.85}],
+                "matches": [
+                    {"title": "Acme Coffee Pods", "rank": 1, "rank_score": 0.85, "confidence": 0.85}
+                ],
                 "top_match": "Acme Coffee Pods",
                 "confidence": 0.85,
                 "rank_score": 0.85,
                 "reason": "ok",
             },
-            decision={"action": "skip", "speech": None, "detail": None, "evidence": ["visual only"]},
+            decision={
+                "action": "skip",
+                "speech": None,
+                "detail": None,
+                "evidence": ["visual only"],
+            },
         )
 
         crop = result["crops"][0]
@@ -172,13 +215,20 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             barcode=None,
             visual_lookup_result={
                 "source": "google_lens",
-                "matches": [{"title": "Acme Humidifier", "rank": 1, "rank_score": 0.85, "confidence": 0.85}],
+                "matches": [
+                    {"title": "Acme Humidifier", "rank": 1, "rank_score": 0.85, "confidence": 0.85}
+                ],
                 "top_match": "Acme Humidifier",
                 "confidence": 0.85,
                 "rank_score": 0.85,
                 "reason": "ok",
             },
-            decision={"action": "skip", "speech": None, "detail": None, "evidence": ["visual and OCR"]},
+            decision={
+                "action": "skip",
+                "speech": None,
+                "detail": None,
+                "evidence": ["visual and OCR"],
+            },
         )
 
         crop = result["crops"][0]
@@ -198,11 +248,23 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             patch.object(
                 scan_core,
                 "_merge_proposals_with_barcode_regions",
-                return_value=[CropProposal(box=(0, 0, 20, 20), crop=fake_image, source="contour", priority=0.1)],
+                return_value=[
+                    CropProposal(
+                        box=(0, 0, 20, 20), crop=fake_image, source="contour", priority=0.1
+                    )
+                ],
             ),
-            patch.object(scan_core, "assess_crop_quality", return_value=SimpleNamespace(quality_score=0.2, blur_score=0.9, glare_score=0.0, blockers=[])),
+            patch.object(
+                scan_core,
+                "assess_crop_quality",
+                return_value=SimpleNamespace(
+                    quality_score=0.2, blur_score=0.9, glare_score=0.0, blockers=[]
+                ),
+            ),
             patch.object(scan_core, "_extract_box", return_value=fake_image),
-            patch.object(scan_core, "_resolve_barcode", return_value={"value": None, "source": None}),
+            patch.object(
+                scan_core, "_resolve_barcode", return_value={"value": None, "source": None}
+            ),
             patch.object(
                 scan_core,
                 "extract_identifiers",
@@ -233,8 +295,23 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             ),
             patch.object(scan_core, "choose_best_candidate", return_value=_best_candidate()),
             patch.object(scan_core, "build_decision_evidence", return_value=["fixture evidence"]),
-            patch.object(scan_core, "make_decision", AsyncMock(return_value={"action": "skip", "speech": None, "detail": None, "evidence": ["weak signal"]})),
-            patch.object(scan_core, "_run_visual_candidate_lookup", return_value={"source": "none", "matches": []}) as lookup_mock,
+            patch.object(
+                scan_core,
+                "make_decision",
+                AsyncMock(
+                    return_value={
+                        "action": "skip",
+                        "speech": None,
+                        "detail": None,
+                        "evidence": ["weak signal"],
+                    }
+                ),
+            ),
+            patch.object(
+                scan_core,
+                "_run_visual_candidate_lookup",
+                return_value={"source": "none", "matches": []},
+            ) as lookup_mock,
         ):
             result = asyncio.run(scan_core.scan_image_bytes(b"fixture"))
 
@@ -327,11 +404,17 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             patch.object(
                 scan_core,
                 "_merge_proposals_with_barcode_regions",
-                return_value=[CropProposal(box=(0, 0, 20, 20), crop=fake_image, source="contour", priority=1.0)],
+                return_value=[
+                    CropProposal(
+                        box=(0, 0, 20, 20), crop=fake_image, source="contour", priority=1.0
+                    )
+                ],
             ),
             patch.object(scan_core, "assess_crop_quality", return_value=_quality()),
             patch.object(scan_core, "_extract_box", return_value=fake_image),
-            patch.object(scan_core, "_resolve_barcode", return_value={"value": None, "source": None}),
+            patch.object(
+                scan_core, "_resolve_barcode", return_value={"value": None, "source": None}
+            ),
             patch.object(
                 scan_core,
                 "extract_identifiers",
@@ -348,15 +431,36 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             patch.object(scan_core, "classify_crop_type", return_value=_route()),
             patch.object(scan_core, "retrieve_visual_candidates", return_value=_visual_result()),
             patch.object(scan_core, "parallel_lookup", AsyncMock(return_value=[])),
-            patch.object(scan_core, "enrich_retailer_matches", AsyncMock(return_value=retailer_lookup)) as enrich_mock,
-            patch.object(scan_core, "choose_best_candidate", side_effect=choose_best_side_effect) as choose_best_mock,
+            patch.object(
+                scan_core, "enrich_retailer_matches", AsyncMock(return_value=retailer_lookup)
+            ) as enrich_mock,
+            patch.object(
+                scan_core, "choose_best_candidate", side_effect=choose_best_side_effect
+            ) as choose_best_mock,
             patch.object(scan_core, "build_decision_evidence", return_value=["fixture evidence"]),
             patch.object(
                 scan_core,
                 "make_decision",
-                AsyncMock(return_value={"action": "possible", "speech": "Possible hit.", "detail": "marketplace", "evidence": ["marketplace"]}),
+                AsyncMock(
+                    return_value={
+                        "action": "possible",
+                        "speech": "Possible hit.",
+                        "detail": "marketplace",
+                        "evidence": ["marketplace"],
+                    }
+                ),
             ),
-            patch.object(scan_core, "_run_visual_candidate_lookup", return_value={"source": "none", "matches": [], "top_match": None, "rank_score": 0.0, "reason": "unused"}),
+            patch.object(
+                scan_core,
+                "_run_visual_candidate_lookup",
+                return_value={
+                    "source": "none",
+                    "matches": [],
+                    "top_match": None,
+                    "rank_score": 0.0,
+                    "reason": "unused",
+                },
+            ),
         ):
             result = asyncio.run(scan_core.scan_image_bytes(b"fixture"))
 
@@ -382,10 +486,14 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             patch.object(scan_core, "decode_image_bytes", return_value=fake_image),
             patch.object(scan_core, "_prepare_barcode_image", return_value=fake_image),
             patch.object(scan_core, "_prepare_image", return_value=fake_image),
-            patch.object(scan_core, "_merge_proposals_with_barcode_regions", return_value=proposals),
+            patch.object(
+                scan_core, "_merge_proposals_with_barcode_regions", return_value=proposals
+            ),
             patch.object(scan_core, "assess_crop_quality", return_value=_quality()),
             patch.object(scan_core, "_extract_box", return_value=fake_image),
-            patch.object(scan_core, "_resolve_barcode", return_value={"value": None, "source": None}),
+            patch.object(
+                scan_core, "_resolve_barcode", return_value={"value": None, "source": None}
+            ),
             patch.object(
                 scan_core,
                 "extract_identifiers",
@@ -402,19 +510,48 @@ class ScanCoreVisualRolloutTests(unittest.TestCase):
             patch.object(scan_core, "classify_crop_type", return_value=_route()),
             patch.object(scan_core, "retrieve_visual_candidates", return_value=_visual_result()),
             patch.object(scan_core, "parallel_lookup", AsyncMock(return_value=[])),
-            patch.object(scan_core, "enrich_retailer_matches", AsyncMock(return_value=scan_core._empty_retailer_lookup())) as enrich_mock,
+            patch.object(
+                scan_core,
+                "enrich_retailer_matches",
+                AsyncMock(return_value=scan_core._empty_retailer_lookup()),
+            ) as enrich_mock,
             patch.object(scan_core, "choose_best_candidate", return_value=_best_candidate()),
             patch.object(scan_core, "build_decision_evidence", return_value=["fixture evidence"]),
-            patch.object(scan_core, "make_decision", AsyncMock(return_value={"action": "skip", "speech": None, "detail": None, "evidence": ["weak signal"]})),
-            patch.object(scan_core, "_run_visual_candidate_lookup", return_value={"source": "none", "matches": [], "top_match": None, "rank_score": 0.0, "reason": "unused"}),
+            patch.object(
+                scan_core,
+                "make_decision",
+                AsyncMock(
+                    return_value={
+                        "action": "skip",
+                        "speech": None,
+                        "detail": None,
+                        "evidence": ["weak signal"],
+                    }
+                ),
+            ),
+            patch.object(
+                scan_core,
+                "_run_visual_candidate_lookup",
+                return_value={
+                    "source": "none",
+                    "matches": [],
+                    "top_match": None,
+                    "rank_score": 0.0,
+                    "reason": "unused",
+                },
+            ),
         ):
-            result = asyncio.run(scan_core.scan_image_bytes(b"fixture", scan_core.ScanOptions(max_item_searches=1)))
+            result = asyncio.run(
+                scan_core.scan_image_bytes(b"fixture", scan_core.ScanOptions(max_item_searches=1))
+            )
 
         self.assertEqual(enrich_mock.await_count, 1)
         self.assertEqual(result["meta"]["searched_item_count"], 1)
         self.assertEqual(result["meta"]["configured_search_limit"], 1)
         self.assertEqual(result["meta"]["marketplace_search_eligible_count"], 1)
-        self.assertEqual(result["crops"][1]["retailer_lookup"]["skipped_reason"], "search_limit_reached")
+        self.assertEqual(
+            result["crops"][1]["retailer_lookup"]["skipped_reason"], "search_limit_reached"
+        )
         self.assertFalse(result["crops"][1]["retailer_lookup"]["eligible"])
 
 

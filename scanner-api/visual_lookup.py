@@ -105,10 +105,14 @@ def search_bing_visual(image_path: str) -> dict[str, object]:
         return _empty_result("bing_visual", f"image_read_failed:{type(exc).__name__}")
 
     body = (
-        f"--{boundary}\r\n"
-        'Content-Disposition: form-data; name="image"; filename="lookup.jpg"\r\n'
-        "Content-Type: image/jpeg\r\n\r\n"
-    ).encode("utf-8") + image_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+        (
+            f"--{boundary}\r\n"
+            'Content-Disposition: form-data; name="image"; filename="lookup.jpg"\r\n'
+            "Content-Type: image/jpeg\r\n\r\n"
+        ).encode("utf-8")
+        + image_bytes
+        + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    )
 
     try:
         payload = _request_json(
@@ -152,8 +156,12 @@ def search_bing_visual(image_path: str) -> dict[str, object]:
                     matches.append(
                         {
                             "title": title,
-                            "link": _optional_str(item.get("hostPageUrl") or item.get("webSearchUrl")),
-                            "thumbnail": _optional_str(item.get("thumbnailUrl") or item.get("imageUrl")),
+                            "link": _optional_str(
+                                item.get("hostPageUrl") or item.get("webSearchUrl")
+                            ),
+                            "thumbnail": _optional_str(
+                                item.get("thumbnailUrl") or item.get("imageUrl")
+                            ),
                             "rank": len(matches) + 1,
                             "rank_score": _rank_score(len(matches) + 1),
                         }

@@ -9,7 +9,9 @@ from typing import Any
 DATA_DIR = Path(__file__).resolve().parent / "data" / "marketplace_cache"
 
 
-def load_cache(provider: str, lookup_type: str, *, upc: str | None, query: str | None, model: str | None) -> dict[str, Any] | None:
+def load_cache(
+    provider: str, lookup_type: str, *, upc: str | None, query: str | None, model: str | None
+) -> dict[str, Any] | None:
     path = _cache_path(provider, lookup_type, upc=upc, query=query, model=model)
     if not path.is_file():
         return None
@@ -50,7 +52,9 @@ def cache_key(*, upc: str | None, query: str | None, model: str | None) -> str:
     return "empty"
 
 
-def _cache_path(provider: str, lookup_type: str, *, upc: str | None, query: str | None, model: str | None) -> Path:
+def _cache_path(
+    provider: str, lookup_type: str, *, upc: str | None, query: str | None, model: str | None
+) -> Path:
     key = cache_key(upc=upc, query=query, model=model)
     return DATA_DIR / f"{provider}_{lookup_type}_{key}.json"
 

@@ -21,21 +21,39 @@ def classify_crop_type(
     ocr_hint: str = "",
 ) -> CropRoute:
     if "glare_obscures_label" in quality.blockers:
-        return CropRoute("glare_case_item", ["barcode", "ocr"], "glare heuristics dominated crop routing")
+        return CropRoute(
+            "glare_case_item", ["barcode", "ocr"], "glare heuristics dominated crop routing"
+        )
 
     if quality.quality_score < 0.35:
-        return CropRoute("ambiguous", ["barcode", "ocr"], "low crop quality reduced routing confidence")
+        return CropRoute(
+            "ambiguous", ["barcode", "ocr"], "low crop quality reduced routing confidence"
+        )
 
     if _looks_text_heavy(ocr_hint):
-        return CropRoute("label_text_heavy", ["ocr", "barcode", "visual"], "useful OCR text suggests label-heavy crop")
+        return CropRoute(
+            "label_text_heavy",
+            ["ocr", "barcode", "visual"],
+            "useful OCR text suggests label-heavy crop",
+        )
 
     if _looks_brown_box(image):
-        return CropRoute("generic_brown_box", ["barcode"], "color heuristics suggest a generic brown box")
+        return CropRoute(
+            "generic_brown_box", ["barcode"], "color heuristics suggest a generic brown box"
+        )
 
     if open_clip_available:
-        return CropRoute("package_front_visual", ["barcode", "ocr", "visual"], "open_clip is available for visual-first routing")
+        return CropRoute(
+            "package_front_visual",
+            ["barcode", "ocr", "visual"],
+            "open_clip is available for visual-first routing",
+        )
 
-    return CropRoute("package_front_visual", ["barcode", "ocr", "visual"], "fallback routing assumes package-front crop")
+    return CropRoute(
+        "package_front_visual",
+        ["barcode", "ocr", "visual"],
+        "fallback routing assumes package-front crop",
+    )
 
 
 def _looks_text_heavy(text: str) -> bool:

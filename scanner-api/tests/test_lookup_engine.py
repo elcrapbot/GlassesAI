@@ -37,7 +37,9 @@ class LookupEngineTests(unittest.TestCase):
         self.assertEqual(results[0].product_name, "Acme Humidifier H100")
 
     def test_text_lookup_requires_meaningful_overlap(self) -> None:
-        catalog = [{"product_name": "Acme Humidifier H100", "price": 79.0, "source": "local_catalog"}]
+        catalog = [
+            {"product_name": "Acme Humidifier H100", "price": 79.0, "source": "local_catalog"}
+        ]
         with patch("lookup_engine.get_local_catalog", return_value=catalog):
             results = asyncio.run(
                 parallel_lookup(

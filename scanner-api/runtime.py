@@ -18,6 +18,7 @@ def _module_available(module_name: str) -> bool:
     except Exception:
         return False
 
+
 cv2 = _optional_import("cv2")
 np = _optional_import("numpy")
 pyzbar = _optional_import("pyzbar")

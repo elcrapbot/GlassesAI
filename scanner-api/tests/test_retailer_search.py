@@ -16,7 +16,13 @@ from walmart_provider import WalmartProvider, _normalize_walmart_item
 
 
 class _FakeProvider:
-    def __init__(self, *, configured: bool = True, results: list[NormalizedProduct] | None = None, error: Exception | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        configured: bool = True,
+        results: list[NormalizedProduct] | None = None,
+        error: Exception | None = None,
+    ) -> None:
         self.provider_name = "fake"
         self._configured = configured
         self._results = results or []
@@ -26,7 +32,14 @@ class _FakeProvider:
     def is_configured(self) -> bool:
         return self._configured
 
-    def search_product(self, query: str, *, brand: str | None = None, upc: str | None = None, model: str | None = None) -> list[NormalizedProduct]:
+    def search_product(
+        self,
+        query: str,
+        *,
+        brand: str | None = None,
+        upc: str | None = None,
+        model: str | None = None,
+    ) -> list[NormalizedProduct]:
         self.calls += 1
         if self._error is not None:
             raise self._error
@@ -106,7 +119,14 @@ class RetailerSearchTests(unittest.TestCase):
                     "ManufactureInfo": {"Model": "H100"},
                 },
                 "Images": {"Primary": {"Large": {"URL": "https://img.example/a.jpg"}}},
-                "OffersV2": {"Listings": [{"Price": {"Amount": 49.99, "Currency": "USD"}, "Availability": {"Message": "In Stock"}}]},
+                "OffersV2": {
+                    "Listings": [
+                        {
+                            "Price": {"Amount": 49.99, "Currency": "USD"},
+                            "Availability": {"Message": "In Stock"},
+                        }
+                    ]
+                },
             },
             query="Acme Humidifier",
         )
@@ -166,10 +186,25 @@ class RetailerSearchTests(unittest.TestCase):
         )
         memory_cache: dict[str, dict[str, object]] = {}
 
-        def fake_load(provider_name: str, lookup_type: str, *, upc: str | None, query: str | None, model: str | None):
+        def fake_load(
+            provider_name: str,
+            lookup_type: str,
+            *,
+            upc: str | None,
+            query: str | None,
+            model: str | None,
+        ):
             return memory_cache.get(provider_name)
 
-        def fake_store(provider_name: str, lookup_type: str, *, upc: str | None, query: str | None, model: str | None, payload: dict[str, object]) -> None:
+        def fake_store(
+            provider_name: str,
+            lookup_type: str,
+            *,
+            upc: str | None,
+            query: str | None,
+            model: str | None,
+            payload: dict[str, object],
+        ) -> None:
             memory_cache[provider_name] = payload
 
         with (
@@ -180,14 +215,26 @@ class RetailerSearchTests(unittest.TestCase):
         ):
             first = asyncio.run(
                 enrich_retailer_matches(
-                    {"ocr_confidence": 0.8, "ocr_text": "Acme Humidifier", "brand": "Acme", "model": None, "upc": None},
+                    {
+                        "ocr_confidence": 0.8,
+                        "ocr_text": "Acme Humidifier",
+                        "brand": "Acme",
+                        "model": None,
+                        "upc": None,
+                    },
                     crop_index=0,
                     crop_count=1,
                 )
             )
             second = asyncio.run(
                 enrich_retailer_matches(
-                    {"ocr_confidence": 0.8, "ocr_text": "Acme Humidifier", "brand": "Acme", "model": None, "upc": None},
+                    {
+                        "ocr_confidence": 0.8,
+                        "ocr_text": "Acme Humidifier",
+                        "brand": "Acme",
+                        "model": None,
+                        "upc": None,
+                    },
                     crop_index=0,
                     crop_count=1,
                 )
@@ -209,7 +256,13 @@ class RetailerSearchTests(unittest.TestCase):
         ):
             result = asyncio.run(
                 enrich_retailer_matches(
-                    {"ocr_confidence": 0.8, "ocr_text": "Acme", "brand": "Acme", "model": None, "upc": None},
+                    {
+                        "ocr_confidence": 0.8,
+                        "ocr_text": "Acme",
+                        "brand": "Acme",
+                        "model": None,
+                        "upc": None,
+                    },
                     crop_index=0,
                     crop_count=1,
                 )
@@ -227,7 +280,13 @@ class RetailerSearchTests(unittest.TestCase):
         ):
             result = asyncio.run(
                 enrich_retailer_matches(
-                    {"ocr_confidence": 0.8, "ocr_text": "Acme", "brand": "Acme", "model": None, "upc": None},
+                    {
+                        "ocr_confidence": 0.8,
+                        "ocr_text": "Acme",
+                        "brand": "Acme",
+                        "model": None,
+                        "upc": None,
+                    },
                     crop_index=0,
                     crop_count=1,
                 )
@@ -236,7 +295,9 @@ class RetailerSearchTests(unittest.TestCase):
         self.assertEqual(result["raw_provider_summaries"][0]["queries_tried"], ["Acme"])
 
     def test_duplicate_matches_are_deduped(self) -> None:
-        product = NormalizedProduct(provider="amazon", provider_product_id="A1", title="Acme Humidifier", confidence=0.8)
+        product = NormalizedProduct(
+            provider="amazon", provider_product_id="A1", title="Acme Humidifier", confidence=0.8
+        )
         provider = _FakeProvider(results=[product, product])
         with (
             patch("retailer_search._provider_order", return_value=("amazon",)),
@@ -244,11 +305,17 @@ class RetailerSearchTests(unittest.TestCase):
         ):
             result = asyncio.run(
                 enrich_retailer_matches(
-                    {"ocr_confidence": 0.8, "ocr_text": "Acme", "brand": "Acme", "model": None, "upc": None},
+                    {
+                        "ocr_confidence": 0.8,
+                        "ocr_text": "Acme",
+                        "brand": "Acme",
+                        "model": None,
+                        "upc": None,
+                    },
                     crop_index=0,
                     crop_count=1,
                 )
-        )
+            )
         self.assertEqual(len(result["price_results"]), 1)
         self.assertTrue(result["attempted"])
 

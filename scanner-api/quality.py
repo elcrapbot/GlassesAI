@@ -14,7 +14,9 @@ class CropQuality:
     blockers: list[str]
 
 
-def assess_crop_quality(image: Any, *, crop_box: tuple[int, int, int, int] | None = None) -> CropQuality:
+def assess_crop_quality(
+    image: Any, *, crop_box: tuple[int, int, int, int] | None = None
+) -> CropQuality:
     if cv2 is None or np is None or image is None or not getattr(image, "size", 0):
         return CropQuality(0.0, 0.0, 0.0, ["low_crop_quality"])
 
@@ -33,7 +35,12 @@ def assess_crop_quality(image: Any, *, crop_box: tuple[int, int, int, int] | Non
         _, _, width, height = crop_box
         if width / max(height, 1) > 3.5:
             blockers.append("crop_too_wide_or_ambiguous")
-    return CropQuality(blur_score=blur_score, glare_score=glare_score, quality_score=quality_score, blockers=blockers)
+    return CropQuality(
+        blur_score=blur_score,
+        glare_score=glare_score,
+        quality_score=quality_score,
+        blockers=blockers,
+    )
 
 
 def experiment_reduce_glare_masked(image: Any) -> Any:

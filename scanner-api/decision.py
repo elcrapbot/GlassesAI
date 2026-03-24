@@ -39,7 +39,12 @@ async def make_decision(
         or visual_agreement_count > 0
         or bool(identifiers.get("model"))
     )
-    if confidence >= 0.85 and value >= threshold and evidence and (not advisory_candidate or corroborated_candidate):
+    if (
+        confidence >= 0.85
+        and value >= threshold
+        and evidence
+        and (not advisory_candidate or corroborated_candidate)
+    ):
         return {
             "action": "hit",
             "speech": f"Hit. {int(value)} dollars.",
@@ -47,7 +52,12 @@ async def make_decision(
             "evidence": evidence,
         }
 
-    if confidence >= 0.65 and value >= threshold * 1.1 and evidence and (not advisory_candidate or corroborated_candidate):
+    if (
+        confidence >= 0.65
+        and value >= threshold * 1.1
+        and evidence
+        and (not advisory_candidate or corroborated_candidate)
+    ):
         return {
             "action": "possible",
             "speech": "Possible hit.",

@@ -34,7 +34,8 @@ def propose_crops(
 
     proposals = list(contour_proposals)
     has_large_contour = any(
-        _coverage_ratio(proposal.box, image_area=image_area) >= 0.55 for proposal in contour_proposals
+        _coverage_ratio(proposal.box, image_area=image_area) >= 0.55
+        for proposal in contour_proposals
     )
     if not contour_proposals or (len(contour_proposals) == 1 and has_large_contour):
         fallback_proposals = _grid_fallback_proposals(image, max_crops=max_crops)
@@ -53,7 +54,10 @@ def detect_products(
     min_area_ratio: float = 0.015,
     max_crops: int = 8,
 ) -> list[ImageArray]:
-    return [proposal.crop for proposal in propose_crops(image, min_area_ratio=min_area_ratio, max_crops=max_crops)]
+    return [
+        proposal.crop
+        for proposal in propose_crops(image, min_area_ratio=min_area_ratio, max_crops=max_crops)
+    ]
 
 
 def _whole_image_proposals(image: ImageArray) -> list[CropProposal]:
@@ -70,7 +74,9 @@ def _whole_image_proposals(image: ImageArray) -> list[CropProposal]:
     ]
 
 
-def _contour_proposals(image: ImageArray, *, min_area: float, image_area: int) -> list[CropProposal]:
+def _contour_proposals(
+    image: ImageArray, *, min_area: float, image_area: int
+) -> list[CropProposal]:
     assert cv2 is not None
     height, width = image.shape[:2]
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
@@ -106,7 +112,12 @@ def _contour_proposals(image: ImageArray, *, min_area: float, image_area: int) -
         area_ratio = area / image_area
         edge_density = _edge_density(crop)
         aspect_bonus = 1.0 - min(abs(1.2 - aspect) / 4.0, 1.0)
-        priority = (area_ratio * 0.55) + (center_bonus * 0.2) + (edge_density * 0.15) + (aspect_bonus * 0.1)
+        priority = (
+            (area_ratio * 0.55)
+            + (center_bonus * 0.2)
+            + (edge_density * 0.15)
+            + (aspect_bonus * 0.1)
+        )
         proposals.append(
             CropProposal(
                 box=(x1, y1, x2 - x1, y2 - y1),
@@ -171,12 +182,15 @@ def _dedupe_proposals(proposals: list[CropProposal]) -> list[CropProposal]:
     return unique
 
 
-def _filter_redundant_large_proposals(proposals: list[CropProposal], *, image_area: int) -> list[CropProposal]:
+def _filter_redundant_large_proposals(
+    proposals: list[CropProposal], *, image_area: int
+) -> list[CropProposal]:
     if not proposals:
         return proposals
     filtered: list[CropProposal] = []
     has_strong_non_whole = any(
-        proposal.source != "whole_image" and _coverage_ratio(proposal.box, image_area=image_area) <= 0.92
+        proposal.source != "whole_image"
+        and _coverage_ratio(proposal.box, image_area=image_area) <= 0.92
         for proposal in proposals
     )
     for proposal in proposals:

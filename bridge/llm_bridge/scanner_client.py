@@ -291,9 +291,7 @@ def build_scanner_handoff(
         selection_reason=media_selection.reason,
         media_entry_fields=media_selection.entry.fields,
         candidate_timestamp=(
-            candidate.timestamp.isoformat()
-            if candidate.timestamp is not None
-            else None
+            candidate.timestamp.isoformat() if candidate.timestamp is not None else None
         ),
         candidate_sequence=candidate.sequence,
         downloaded_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),

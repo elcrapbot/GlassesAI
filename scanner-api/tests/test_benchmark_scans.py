@@ -6,7 +6,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from benchmark_scans import aggregate_rows, classify_failure, discover_images, render_summary_tsv, summarize_result
+from benchmark_scans import (
+    aggregate_rows,
+    classify_failure,
+    discover_images,
+    render_summary_tsv,
+    summarize_result,
+)
 
 
 class BenchmarkScansTests(unittest.TestCase):
@@ -133,7 +139,11 @@ class BenchmarkScansTests(unittest.TestCase):
         images = discover_images(Path(__file__).resolve().parents[2] / "Test Photos")
 
         self.assertTrue(images)
-        self.assertTrue(all(path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".bmp"} for path in images))
+        self.assertTrue(
+            all(
+                path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".bmp"} for path in images
+            )
+        )
 
     def test_classify_failure_detects_barcode_ocr_gap(self) -> None:
         failure_class = classify_failure(

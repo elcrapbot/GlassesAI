@@ -88,7 +88,9 @@ def extract_barcode_candidate_regions(image: Any) -> list[tuple[tuple[int, int, 
         for oriented_crop in _rectified_barcode_patches(window, poly):
             if not getattr(oriented_crop, "size", 0):
                 continue
-            candidates.append(((origin_x + base_x1, origin_y + base_y1, width, height), oriented_crop))
+            candidates.append(
+                ((origin_x + base_x1, origin_y + base_y1, width, height), oriented_crop)
+            )
     unique: list[tuple[tuple[int, int, int, int], Any]] = []
     for box, crop in candidates:
         if any(_boxes_redundant(existing_box, box) for existing_box, _ in unique):
@@ -134,7 +136,9 @@ def _decode_localized_regions(image: Any) -> dict[str, object]:
 
     for index, region in enumerate(_detected_barcode_regions(detector, image)):
         variants = _barcode_variants(region, aggressive=True)
-        result = _decode_variants([(f"region_{index}:{label}", variant) for label, variant in variants])
+        result = _decode_variants(
+            [(f"region_{index}:{label}", variant) for label, variant in variants]
+        )
         if result["value"] is not None:
             return result
 
@@ -151,7 +155,10 @@ def _localized_barcode_variants(detector: Any, image: Any) -> list[tuple[str, An
         base_x1, base_y1, base_x2, base_y2 = _polygon_bounds(poly)
         raw_crop = window[base_y1:base_y2, base_x1:base_x2]
         if getattr(raw_crop, "size", 0):
-            variants.extend((f"window_{index}:raw:{label}", variant) for label, variant in _barcode_variants(raw_crop, aggressive=True))
+            variants.extend(
+                (f"window_{index}:raw:{label}", variant)
+                for label, variant in _barcode_variants(raw_crop, aggressive=True)
+            )
         for oriented_index, oriented_crop in enumerate(_rectified_barcode_patches(window, poly)):
             if not getattr(oriented_crop, "size", 0):
                 continue
@@ -262,7 +269,9 @@ def _barcode_variants(image: Any, *, aggressive: bool) -> list[tuple[str, Any]]:
     inverted_otsu = cv2.bitwise_not(otsu)
     variants.append(("otsu_invert", cv2.cvtColor(inverted_otsu, cv2.COLOR_GRAY2BGR)))
 
-    sharpen_kernel = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype="float32") if np is not None else None
+    sharpen_kernel = (
+        np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype="float32") if np is not None else None
+    )
     if aggressive and sharpen_kernel is not None:
         sharpened = cv2.filter2D(gray, -1, sharpen_kernel)
         variants.append(("sharpen", cv2.cvtColor(sharpened, cv2.COLOR_GRAY2BGR)))
@@ -276,7 +285,9 @@ def _barcode_variants(image: Any, *, aggressive: bool) -> list[tuple[str, Any]]:
             31,
             11,
         )
-        variants.append(("sharpen_upscale_400_adaptive", cv2.cvtColor(sharpen_adaptive, cv2.COLOR_GRAY2BGR)))
+        variants.append(
+            ("sharpen_upscale_400_adaptive", cv2.cvtColor(sharpen_adaptive, cv2.COLOR_GRAY2BGR))
+        )
         sharpen_adaptive_upscale = cv2.resize(
             sharpen_adaptive,
             None,
@@ -350,7 +361,10 @@ def _average_hash(image: Any) -> str:
 
 
 def _hash_distance(left: str, right: str) -> int:
-    return sum(bit_left != bit_right for bit_left, bit_right in zip(f"{int(left, 16):064b}", f"{int(right, 16):064b}"))
+    return sum(
+        bit_left != bit_right
+        for bit_left, bit_right in zip(f"{int(left, 16):064b}", f"{int(right, 16):064b}")
+    )
 
 
 def _iter_barcode_window_polygons(detector: Any, image: Any) -> list[tuple[int, int, Any, Any]]:

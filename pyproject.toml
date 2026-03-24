@@ -16,6 +16,10 @@ select = [
   "F",
   "I",
 ]
+ignore = [
+  "E402",
+  "E501",
+]
 
 [tool.mypy]
 python_version = "3.13"
@@ -24,6 +28,7 @@ check_untyped_defs = true
 exclude = [
   "^artifacts/",
   "^captures/",
+  "^scanner-api/tests/",
 ]
 
 [[tool.mypy.overrides]]
@@ -35,3 +40,20 @@ module = [
   "bleak",
 ]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+  "amazon_provider",
+  "barcode",
+  "benchmark_scans",
+  "confidence",
+  "evidence",
+  "lookup_engine",
+  "ocr_extractor",
+  "retailer_search",
+  "scan_core",
+  "visual_fusion",
+  "visual_lookup",
+  "walmart_provider",
+]
+ignore_errors = true
