@@ -1,186 +1,171 @@
-	^^x ^X exit exit# Missing Pieces To A 
-Workable Product exit
+# Missing Pieces To A Workable Product
 
 ## Current State
 
-The codebase is already a working scanner prototype in the narrow engineering sense:
+The codebase is past the "barely wired prototype" stage.
 
-- HTTP endpoints exist and run
-- image decode and preprocessing work
-- crop proposal, barcode extraction, OCR extraction, visual fallback, and decision paths are wired
-- handoff contract exists
-- automated tests are passing
-- marketplace enrichment is now wired into the scan pipeline
+The scanner pipeline now has:
 
-What is not done is the set of upgrades required to make the system dependable on real-world product photos.
+- scan support helpers split out of `scan_core.py`
+- marketplace runtime, query planning, and provider lookup logic split out of `retailer_search.py`
+- marketplace enrichment integrated into the scan flow
+- bridge and scanner paths that pass current smoke and unit coverage
+- green local validation for Ruff, mypy, and the `scanner-api` test suite
+
+That means the main missing work is no longer basic plumbing. The remaining gaps are reliability, calibration, operational clarity, and product proof on real images.
 
 ## What A Workable Product Must Do
 
-A workable product should reliably turn a messy real image into one of these outcomes:
+A workable product should reliably turn a real photo into one of these outcomes:
 
 - correct product identification with enough evidence to act on it
 - plausible candidate identification with honest uncertainty
 - explicit, diagnosable failure when evidence is insufficient
 
-That means the system must be strong not only at running, but at:
+That requires more than "the code runs." It requires the system to:
 
-- extracting useful signal from poor photos
-- ranking conflicting candidates correctly
-- avoiding false confident matches
-- handling configuration and provider availability cleanly
-- producing evidence that explains why it made a decision
+- recover useful signal from messy photos
+- rank conflicting candidates conservatively
+- avoid false confident matches
+- expose enough metadata to debug behavior
+- produce repeatable proof that the outputs are useful
 
 ## Missing Pieces
 
 ### 1. Real-Photo Reliability
 
-This is the biggest gap.
+This is still the largest gap.
 
-The scanner still needs stronger performance on ordinary, imperfect photos:
+The system needs stronger performance on ordinary, imperfect product photos:
 
-- weak barcode recovery on partial, blurred, reflective, or low-contrast labels
-- weak OCR quality on curved packaging, glare, small text, and non-ideal framing
-- inconsistent crop quality when the product fills only part of the image or multiple objects appear
-- limited proof that the visual fallback helps more than it hurts on real images
+- partial or degraded barcodes
+- glare, blur, curved packaging, and weak framing
+- multiple objects in one image
+- low-information crops where fallback retrieval can drift
 
-What is needed:
+What is still needed:
 
 - a fixed benchmark set of real product photos
-- expected outcomes for each image
-- repeatable measurement of barcode hit rate, useful OCR rate, candidate retrieval rate, and final decision quality
-- tuning against that benchmark instead of tuning only against synthetic/unit fixtures
+- expected outcomes per image
+- repeatable measurement for barcode hit rate, OCR usefulness, retrieval usefulness, and final decision quality
+- tuning against that benchmark instead of mostly synthetic or unit fixtures
 
-### 2. Confidence And Ranking Calibration
+### 2. Confidence And Decision Calibration
 
-The system can now generate candidates from multiple sources, but the ranking logic is still prototype-grade.
+The pipeline can now gather evidence from barcode, OCR, visual retrieval, and marketplace enrichment, but the final ranking logic is still heuristic-heavy.
 
-Current risks:
+Current risk areas:
 
-- title-based marketplace matches can still be overweighted in edge cases
-- visual matches may look stronger than they really are without enough corroboration
-- a single confidence scale is being used across signals that are not equally trustworthy
-- decision quality depends on heuristic combinations that need real-world calibration
+- title-based marketplace matches can still look stronger than they should
+- visual candidates may appear persuasive without corroborating identifiers
+- candidate confidence and final decision confidence are still too close conceptually
+- weak evidence can still combine into overconfident `possible` outcomes
 
-What is needed:
+What is still needed:
 
-- stronger priority for exact barcode-backed matches
-- stricter treatment of marketplace title similarity when barcode/model evidence is absent
-- better separation between candidate confidence and final decision confidence
-- regression tests for false positives and overconfident `possible` decisions
+- stricter promotion rules for non-barcode matches
+- clearer separation between retrieval confidence and decision confidence
+- regression tests aimed at false positives, not only happy paths
+- calibration using real-photo benchmark results
 
-### 3. OCR Interpretation Beyond Raw Text
+### 3. OCR Interpretation And Identifier Extraction
 
-OCR currently extracts text, but the product layer still does not do enough with it.
+OCR extraction is present, but turning OCR into dependable product identity is still incomplete.
 
-Missing capabilities:
+Missing strength:
 
 - reliable brand extraction
 - reliable model extraction
-- smarter filtering of junk OCR fragments
-- better normalization of OCR tokens before matching
-- stronger distinction between useful text and incidental packaging noise
+- filtering of junk OCR fragments
+- normalization of repeated, partial, or noisy tokens
+- clearer distinction between useful packaging text and incidental text
 
-What is needed:
+What is still needed:
 
-- rules or lightweight extraction logic for obvious brand/model phrases
-- better OCR usefulness heuristics validated on real examples
-- regression tests for noisy, duplicated, partial, and low-information OCR output
+- better identifier extraction rules
+- benchmark-backed OCR usefulness checks
+- more regression coverage for noisy OCR cases
 
-### 4. Scan Metadata And Operational Honesty
+### 4. Marketplace And Price Trustworthiness
 
-Some metadata and behavior still reflect prototype assumptions rather than actual work performed.
-
-Examples:
-
-- search counters should reflect real enrichment attempts, not just theoretical limits
-- skipped enrichment should report why it was skipped
-- output should make provider/cache/live lookup behavior easy to inspect
-- decision evidence should stay specific enough for downstream debugging
-
-What is needed:
-
-- honest counters for attempted external lookups
-- explicit skip reasons in crop output
-- stable metadata around cache hits, provider failures, and fallback paths
-- proof artifacts from real scans to confirm the metadata matches reality
-
-### 5. Configuration And Documentation Drift
-
-The docs and sample environment contract are behind the code.
-
-Current risk:
-
-- an operator can follow the README or `.env.example` and still configure the wrong variables
-- old references to Google Custom Search and other superseded paths remain
-- provider expectations are not described clearly enough for setup or debugging
-
-What is needed:
-
-- update `scanner-api/README.md`
-- update `.env.example`
-- document the actual visual lookup and marketplace provider env vars
-- document the current fallback order and the conditions under which enrichment runs or is skipped
-
-### 6. End-To-End Product Validation
-
-The service layer works, but a workable product needs proof that the full route is useful from image capture to final response.
-
-Missing proof:
-
-- repeated bridge-to-scanner tests on current code and current config
-- current real-image handoff proofs
-- saved outputs that show the scanner produces useful structured results outside unit tests
-
-What is needed:
-
-- a small repeatable evaluation script or workflow over real handoff images
-- artifact capture for before/after comparison when tuning
-- a short pass/fail definition for demo readiness
-
-### 7. Marketplace And Price Trustworthiness
-
-Marketplace enrichment is now integrated, but that does not mean pricing is product-grade yet.
+Marketplace enrichment now has cleaner internal structure, but that does not make it product-grade evidence.
 
 Remaining concerns:
 
-- provider responses may not represent the exact scanned item
-- title similarity does not guarantee product identity
-- pricing may be conditional, promotional, stale, or variant-specific
-- the system still needs stronger evidence before treating marketplace output as product truth
+- provider results may be near-matches rather than the exact item
+- title similarity is not identity proof
+- price data can be stale, promotional, conditional, or variant-specific
+- provider availability and cache behavior can influence output shape
 
-What is needed:
+What is still needed:
 
-- conservative use of marketplace candidates
-- stronger identity validation before trusting a returned price
-- tests for conditional sale pricing and near-match products
-- policy for when marketplace output is only advisory versus decision-grade
+- conservative rules for when marketplace results can influence the decision
+- stronger identity checks before trusting price as product truth
+- explicit policy for advisory-only vs decision-grade marketplace evidence
+- more tests around near-match and misleading price cases
 
-### 8. Demo Readiness Criteria
+### 5. Operational Metadata And Output Honesty
 
-The codebase still needs an explicit threshold for what counts as “working.”
+The system now exposes more enrichment state, but the product still needs better operational honesty end to end.
 
-Without that, it is easy to confuse passing tests with usable performance.
+What still matters:
 
-A workable prototype should meet a bar like this on a real-image benchmark:
+- outputs should clearly say when enrichment was skipped and why
+- counters should reflect real attempted work, not theoretical paths
+- cache hit, live lookup, and provider failure behavior should be obvious in artifacts
+- decision evidence should stay specific enough for debugging
 
-- most usable photos produce at least one meaningful identifier
-- barcode-first images usually resolve correctly
-- non-barcode images sometimes resolve correctly through fallback without excessive false positives
-- misses are honest and diagnosable
-- confident wrong answers are uncommon
+What is still needed:
+
+- proof artifacts from real runs
+- review of metadata fields against actual scanner behavior
+- stable downstream-facing semantics for skip reasons and lookup summaries
+
+### 6. End-To-End Product Validation
+
+Unit coverage is good enough to protect refactors, but that is not the same as product validation.
+
+Missing proof:
+
+- repeated bridge-to-scanner runs on current code and config
+- saved real-image handoff artifacts
+- a small pass/fail workflow for current demo readiness
+
+What is still needed:
+
+- a repeatable end-to-end evaluation workflow
+- artifact capture for before/after tuning comparisons
+- a short readiness definition based on real outputs
+
+### 7. Documentation And Operator Contract
+
+Some documentation remains behind the code.
+
+The architecture is cleaner than before, but the operator contract still needs to catch up:
+
+- current env vars and provider requirements need one source of truth
+- scanner fallback order and enrichment gates need to be documented
+- bridge/scanner handoff expectations need to be described in current terms
+- stale references to superseded paths or assumptions should be removed
+
+What is still needed:
+
+- update `README` and scanner docs
+- update `.env.example` if it still lags the actual runtime contract
+- add a short architecture note for the current scanner module split
 
 ## Suggested Next Steps
 
 The highest-value next steps are:
 
-1. Fix scan metadata so it reflects actual marketplace attempts and skip reasons.
-2. Update documentation and `.env.example` to match the current code paths.
-3. Build a small real-photo benchmark set and baseline report.
-4. Tune confidence and OCR extraction against that benchmark.
-5. Re-run end-to-end handoff validation with saved proof artifacts.
+1. Build and baseline a real-photo benchmark set.
+2. Tune confidence, OCR extraction, and promotion logic against that benchmark.
+3. Capture end-to-end proof artifacts from current bridge-to-scanner runs.
+4. Update README, env docs, and architecture notes to match the refactored code.
+5. Add regression tests for false positives and misleading marketplace matches.
 
 ## Bottom Line
 
-This repository is close to a solid prototype platform, but not yet a dependable real-world product.
+This repository is now a cleaner and better-tested prototype platform than it was before the refactors.
 
-The main gap is not basic plumbing anymore. The main gap is reliability on real photos, honest ranking under weak evidence, and a clean operator contract.
+What is still missing is not core wiring. What is still missing is dependable real-photo behavior, calibrated decision quality, operator-facing clarity, and proof that the full path is useful outside controlled tests.
