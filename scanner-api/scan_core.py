@@ -1,5 +1,12 @@
 from __future__ import annotations
 
+try:
+    from dotenv import find_dotenv, load_dotenv
+
+    load_dotenv(find_dotenv())
+except Exception:
+    pass
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -9,10 +16,11 @@ from confidence import choose_best_candidate
 from decision import make_decision
 from detector import CropProposal, propose_crops
 from evidence import build_decision_evidence
+from llm_judge import JudgeCallResult, judge_selection
 from lookup_engine import PriceResult as _PriceResult
 from ocr_extractor import extract_identifiers
 from quality import assess_crop_quality
-from retrieval_router import retrieve_candidates
+from retrieval_router import apply_judge_selection_decision, retrieve_candidates
 from routing import classify_crop_type
 from runtime import (
     cv2,
@@ -139,6 +147,26 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             identifiers,
             barcode,
         )
+        judge_debug = _judge_invocation_debug(router_result, identifiers=identifiers)
+        if judge_debug["judge_called"]:
+            judge_result = await judge_selection(
+                identifiers=identifiers,
+                router_result=router_result,
+            )
+            judge_debug = _judge_debug_from_result(judge_result)
+            router_result = apply_judge_selection_decision(
+                router_result,
+                identifiers=identifiers,
+                judge_output=judge_result.output,
+                judge_debug=judge_debug,
+            )
+        else:
+            router_result = apply_judge_selection_decision(
+                router_result,
+                identifiers=identifiers,
+                judge_output=None,
+                judge_debug=judge_debug,
+            )
         visual_result = (
             router_result.get("visual_result")
             if isinstance(router_result.get("visual_result"), dict)
@@ -172,6 +200,11 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             list(router_result.get("price_results") or [])
         )
         best_candidate, scored_candidates = choose_best_candidate(identifiers, all_candidates)
+        judge_override = _judge_selection_override(router_result)
+        best_candidate = _best_candidate_after_judge_override(
+            best_candidate,
+            judge_override=judge_override,
+        )
         ocr_tokens = tokenize(identifiers.get("ocr_text_raw") or identifiers.get("ocr_text"))
         barcode_count = 1 if identifiers.get("upc") else 0
         status_before_visual = classify_signal_status(
@@ -179,6 +212,10 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             best_candidate=best_candidate,
             candidates=all_candidates,
             analysis_confidence=FURTHER_ANALYSIS_CONFIDENCE,
+        )
+        status_before_visual = _status_before_visual_after_judge_override(
+            status_before_visual,
+            judge_override=judge_override,
         )
         visual_lookup_result = (
             router_result.get("visual_lookup")
@@ -227,6 +264,13 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             ocr_tokens=ocr_tokens,
             retrieval_failure_reason=retrieval_failure_reason,
             visual_lookup_reason=visual_lookup_reason,
+        )
+        status, validation, review_decision, reason = _finalize_after_judge_override(
+            status=status,
+            validation=validation,
+            review_decision=review_decision,
+            reason=reason,
+            judge_override=judge_override,
         )
         analysis_candidates = collect_further_analysis_candidates(
             crop_index=index,
@@ -280,15 +324,24 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             "retrieval_failure_reason": retrieval_failure_reason,
             "decision_evidence": decision_evidence,
             "route_reason": route.route_reason,
+            "selected_candidate_index": router_result.get("selected_candidate_index"),
             "visual_lookup": visual_lookup_result,
             "retailer_lookup": retailer_lookup,
             "visual_support": visual_support,
             "retrieval_router": {
                 "status": router_result.get("status"),
+                "selection_decision": router_result.get("selection_decision"),
+                "selected_candidate_index": router_result.get("selected_candidate_index"),
                 "strategy_order": router_result.get("strategy_order"),
                 "retailer_inference": router_result.get("retailer_inference"),
+                "query_variants": router_result.get("query_variants"),
+                "extracted_evidence": router_result.get("extracted_evidence"),
                 "evidence": router_result.get("evidence"),
                 "errors": router_result.get("errors"),
+                "conflict_flags": router_result.get("conflict_flags"),
+                "confidence_band": router_result.get("confidence_band"),
+                "confidence_band_reasoning": router_result.get("confidence_band_reasoning"),
+                "debug_trace": router_result.get("debug_trace"),
             },
             **visual_result,
             "decision": decision,
@@ -343,6 +396,205 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
         },
         "crops": crop_results,
         "further_analysis": further_analysis,
+    }
+
+
+def _judge_invocation_debug(
+    router_result: dict[str, object],
+    *,
+    identifiers: dict[str, object],
+) -> dict[str, object]:
+    candidates = router_result.get("candidates")
+    candidate_list = candidates if isinstance(candidates, list) else []
+    selection_decision = router_result.get("selection_decision")
+    selection = selection_decision if isinstance(selection_decision, dict) else {}
+    confidence_band = str(
+        router_result.get("confidence_band") or selection.get("confidence_band") or "unresolved"
+    )
+    conflict_flags = router_result.get("conflict_flags")
+    conflicts = conflict_flags if isinstance(conflict_flags, dict) else {}
+    top_candidate = candidate_list[0] if candidate_list else {}
+
+    if not candidate_list:
+        return _judge_debug(reason="no_candidates", judge_called=False)
+    if (
+        identifiers.get("upc")
+        and isinstance(top_candidate, dict)
+        and str(top_candidate.get("match_type") or "") == "barcode"
+    ):
+        return _judge_debug(reason="exact_barcode_match", judge_called=False)
+    if confidence_band == "high" and str(selection.get("decision") or "") == "select_candidate":
+        return _judge_debug(reason="high_confidence_router_result", judge_called=False)
+
+    should_call = (
+        confidence_band == "low"
+        or str(selection.get("decision") or "") == "unresolved"
+        or any(bool(flagged) for flagged in conflicts.values())
+        or bool(conflicts.get("near_tied_identities"))
+    )
+    if not should_call:
+        return _judge_debug(reason="router_result_not_ambiguous", judge_called=False)
+    return _judge_debug(reason="judge_triggered", judge_called=True)
+
+
+def _judge_debug_from_result(result: JudgeCallResult) -> dict[str, object]:
+    payload = _judge_debug(reason=result.reason, judge_called=result.called)
+    if result.provider:
+        payload["provider"] = result.provider
+    if result.error:
+        payload["error"] = result.error
+    return payload
+
+
+def _judge_debug(*, reason: str, judge_called: bool) -> dict[str, object]:
+    return {
+        "judge_considered": True,
+        "judge_called": judge_called,
+        "judge_applied": False,
+        "reason": reason,
+    }
+
+
+def _judge_selection_override(router_result: dict[str, object]) -> dict[str, object]:
+    debug_trace = router_result.get("debug_trace")
+    judge_merge = (
+        debug_trace.get("judge_merge")
+        if isinstance(debug_trace, dict) and isinstance(debug_trace.get("judge_merge"), dict)
+        else {}
+    )
+    if not bool(judge_merge.get("judge_applied")):
+        return {
+            "applied": False,
+            "decision": None,
+            "confidence_band": None,
+            "selected_candidate": None,
+        }
+    selection_decision = router_result.get("selection_decision")
+    selection = selection_decision if isinstance(selection_decision, dict) else {}
+    candidates = router_result.get("candidates")
+    candidate_list = candidates if isinstance(candidates, list) else []
+    selected_candidate = None
+    selected_candidate_index = selection.get("selected_candidate_index")
+    if (
+        str(selection.get("decision") or "") == "select_candidate"
+        and isinstance(selected_candidate_index, int)
+        and 0 <= selected_candidate_index < len(candidate_list)
+    ):
+        candidate = candidate_list[selected_candidate_index]
+        if isinstance(candidate, dict):
+            selected_candidate = candidate
+    return {
+        "applied": True,
+        "decision": str(selection.get("decision") or "unresolved"),
+        "confidence_band": str(selection.get("confidence_band") or "unresolved"),
+        "selected_candidate": selected_candidate,
+    }
+
+
+def _best_candidate_from_router_candidate(
+    candidate: dict[str, object],
+    *,
+    confidence_band: str | None,
+) -> dict[str, object]:
+    price_value = to_float(
+        candidate.get("representative_price")
+        if candidate.get("representative_price") is not None
+        else candidate.get("price")
+    )
+    return {
+        "confidence": to_float(candidate.get("confidence")),
+        "estimated_value": price_value,
+        "product_name": candidate.get("title"),
+        "best_source": candidate.get("source"),
+        "match_type": candidate.get("match_type"),
+        "source_type": candidate.get("source_type"),
+        "page_url": candidate.get("product_url"),
+        "image_url": candidate.get("image_url"),
+        "query": candidate.get("query"),
+        "candidate_confidence": candidate.get("confidence"),
+        "current_price": candidate.get("price"),
+        "regular_price": None,
+        "sale_price": None,
+        "price_type": "current" if price_value > 0 else "unknown",
+        "member_only": False,
+        "coupon_required": False,
+        "promo_active": None,
+        "confidence_band": confidence_band,
+    }
+
+
+def _best_candidate_after_judge_override(
+    best_candidate: dict[str, object],
+    *,
+    judge_override: dict[str, object],
+) -> dict[str, object]:
+    if not judge_override["applied"]:
+        return best_candidate
+    selected_candidate = judge_override["selected_candidate"]
+    if isinstance(selected_candidate, dict):
+        return _best_candidate_from_router_candidate(
+            selected_candidate,
+            confidence_band=judge_override["confidence_band"],
+        )
+    if judge_override["decision"] == "unresolved":
+        return _empty_best_candidate()
+    return best_candidate
+
+
+def _status_before_visual_after_judge_override(
+    status_before_visual: str,
+    *,
+    judge_override: dict[str, object],
+) -> str:
+    if not judge_override["applied"]:
+        return status_before_visual
+    if judge_override["decision"] == "unresolved":
+        return "unresolved"
+    if judge_override["confidence_band"] == "high":
+        return "CATALOG_MATCH"
+    if status_before_visual == "NO_SIGNAL":
+        return "WEAK_SIGNAL"
+    return status_before_visual
+
+
+def _finalize_after_judge_override(
+    *,
+    status: str,
+    validation: str,
+    review_decision: str,
+    reason: str,
+    judge_override: dict[str, object],
+) -> tuple[str, str, str, str]:
+    if not (judge_override["applied"] and judge_override["decision"] == "unresolved"):
+        return status, validation, review_decision, reason
+    return (
+        "unresolved",
+        "fail",
+        "needs_review",
+        "judge left crop unresolved after ambiguous retrieval evidence",
+    )
+
+
+def _empty_best_candidate() -> dict[str, object]:
+    return {
+        "confidence": 0.0,
+        "estimated_value": 0.0,
+        "product_name": None,
+        "best_source": None,
+        "match_type": None,
+        "source_type": None,
+        "page_url": None,
+        "image_url": None,
+        "query": None,
+        "candidate_confidence": 0.0,
+        "current_price": None,
+        "regular_price": None,
+        "sale_price": None,
+        "price_type": "unknown",
+        "member_only": False,
+        "coupon_required": False,
+        "promo_active": None,
+        "confidence_band": "unresolved",
     }
 
 

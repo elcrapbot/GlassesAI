@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Run the project from the first local entrypoint through the current end-to-end bridge/scanner path.
+Run the project from scanner-only validation through the current local bridge-to-scanner path.
 
 ## Order
 
@@ -33,9 +33,7 @@ Expected:
 - image decodes
 - one or more crops are produced
 - JSON result is returned
-- current local benchmark image should produce multiple crops
-- if no barcode/OCR/visual evidence is recovered, `meta.semantic_passed` should stay `false`
-- blocked retrieval should report a specific reason such as `reference_corpus_missing`
+- if barcode/OCR/retrieval evidence is weak, output still stays structured and honest
 
 ### 3. Scanner handoff path
 
@@ -46,10 +44,40 @@ cd <repo-root>/scanner-api
 
 Expected:
 
-- `scan-handoff` path accepts structured JSON
+- `scan-handoff` accepts structured JSON
 - returned payload contains `handoff`
 
-### 4. Bridge import path
+### 4. Scanner benchmark workflow
+
+```bash
+cd <repo-root>/scanner-api
+.venv/bin/python benchmark_scans.py \
+  "../Test Photos" \
+  --output-dir "../artifacts/benchmarks/local" \
+  --dump-crops
+```
+
+Expected:
+
+- per-image JSON results under `results/`
+- optional crop dumps under `crops/`
+- `summary.json` and `summary.tsv` in the output directory
+- aggregate counts for barcode hits, useful OCR, marketplace attempts, and final action classes
+
+### 4a. Scanner batch runner with judge stats
+
+```bash
+cd <repo-root>/scanner-api
+.venv/bin/python run_batch_scan.py "../Test Photos"
+```
+
+Expected:
+
+- one debug JSON per image under `../batch_outputs/`
+- `batch_summary.json` written under `../batch_outputs/`
+- summary includes `images_scanned`, `total_crops`, `judge_called`, `judge_applied`, and `unresolved_after_judge`
+
+### 5. Bridge import path
 
 ```bash
 cd <repo-root>
@@ -64,7 +92,7 @@ Expected:
 
 - all bridge modules import
 
-### 5. Full local bridge-to-scanner smoke
+### 6. Full local bridge-to-scanner smoke
 
 Requires local HTTP bind capability.
 
@@ -76,33 +104,20 @@ PYTHONPATH=. scanner-api/.venv/bin/python e2e_smoke_test.py
 Expected:
 
 - bridge fetches `/files/media.config`
-- bridge downloads selected image
+- bridge downloads the selected image
 - bridge posts handoff JSON to scanner
 - scanner returns structured result
 
-### 6. Lint
+### 7. Lint
 
 ```bash
 cd <repo-root>
-scanner-api/.venv/bin/ruff check scanner-api bridge/llm_bridge
+scanner-api/.venv/bin/ruff check scanner-api bridge/llm_bridge e2e_smoke_test.py
 ```
 
 Expected:
 
 - all checks pass
-
-### 7. Semantic validator
-
-```bash
-cd <repo-root>
-.ai/bin/validate_multi_item_crop_semantics.py .ai/proofs/multi_item_crop_proposal_scan.txt
-```
-
-Expected:
-
-- semantically empty but JSON-valid output returns `passed=false`
-- `stage_reached` explains whether the failure was Stage A, B, or C
-- `missing_signals`, `blocker`, and `recommended_next_action` are non-empty on failure
 
 ### 8. Typecheck
 
@@ -115,14 +130,44 @@ Expected:
 
 - no issues found
 
-## Current Known Output
+### 9. Unit tests
 
-Current local end-to-end smoke returns:
+```bash
+cd <repo-root>
+scanner-api/.venv/bin/pytest scanner-api/tests
+```
 
-- local file exists: `true`
-- selected filename: `20260315_210000_item.jpg`
-- scanner delivered: `true`
-- scanner HTTP status: `200`
-- summary speech: `"Skip."`
+Expected:
 
-That means the current breakage is no longer transport or contract. It is scanner signal quality on real images.
+- all scanner tests pass
+
+Focused router/judge regression slice:
+
+```bash
+cd <repo-root>
+scanner-api/.venv/bin/pytest \
+  scanner-api/tests/test_retrieval_router.py \
+  scanner-api/tests/test_judge_affects_selection.py \
+  scanner-api/tests/test_scan_core_visual_rollout.py \
+  scanner-api/tests/test_run_batch_scan.py -q
+```
+
+Expected:
+
+- helper extraction does not change router outputs
+- judge-selected candidate still overrides the router candidate
+- judge `unresolved` still forces unresolved crop status
+- exact-barcode matches still block judge brand/model corrections
+
+### 10. Semantic validator
+
+```bash
+cd <repo-root>
+.ai/bin/validate_multi_item_crop_semantics.py .ai/proofs/multi_item_crop_proposal_scan.txt
+```
+
+Expected:
+
+- semantically empty but JSON-valid output returns `passed=false`
+- `stage_reached` explains whether the failure was Stage A, B, or C
+- `missing_signals`, `blocker`, and `recommended_next_action` are non-empty on failure
