@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from benchmark_scans import (
     aggregate_rows,
+    build_artifact_name,
     classify_failure,
     discover_images,
     render_summary_tsv,
@@ -159,6 +160,15 @@ class BenchmarkScansTests(unittest.TestCase):
             }
         )
         self.assertEqual(failure_class, "barcode_ocr_gap")
+
+    def test_build_artifact_name_avoids_duplicate_stem_collisions(self) -> None:
+        root = Path("/fixtures")
+        first = build_artifact_name(root / "foo.jpg", input_root=root)
+        second = build_artifact_name(root / "nested" / "foo.png", input_root=root)
+
+        self.assertNotEqual(first, second)
+        self.assertEqual(first, "foo_jpg")
+        self.assertEqual(second, "nested__foo_png")
 
 
 if __name__ == "__main__":

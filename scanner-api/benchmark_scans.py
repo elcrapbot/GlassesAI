@@ -36,14 +36,15 @@ def main() -> None:
 
     rows: list[dict[str, object]] = []
     for image_path in images:
-        dump_dir = crops_dir / image_path.stem if args.dump_crops else None
+        artifact_name = build_artifact_name(image_path, input_root=input_path)
+        dump_dir = crops_dir / artifact_name if args.dump_crops else None
         result = asyncio.run(
             scan_image_path(
                 image_path,
                 ScanOptions(day=args.day, dump_dir=dump_dir, source_name=image_path.name),
             )
         )
-        (results_dir / f"{image_path.stem}.json").write_text(
+        (results_dir / f"{artifact_name}.json").write_text(
             json.dumps(result, indent=2),
             encoding="utf-8",
         )
@@ -70,6 +71,20 @@ def discover_images(input_path: Path) -> list[Path]:
         for path in input_path.rglob("*")
         if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
     )
+
+
+def build_artifact_name(image_path: Path, *, input_root: Path) -> str:
+    base_root = input_root if not input_root.suffix else input_root.parent
+    try:
+        relative = image_path.relative_to(base_root)
+    except ValueError:
+        relative = image_path.name
+    if isinstance(relative, Path):
+        text = relative.as_posix()
+    else:
+        text = str(relative)
+    normalized = text.replace("/", "__").replace("\\", "__").replace(".", "_")
+    return normalized or image_path.stem
 
 
 def summarize_result(image_path: Path, result: dict[str, object]) -> dict[str, object]:

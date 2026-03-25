@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -11,10 +10,9 @@ from decision import make_decision
 from detector import CropProposal, propose_crops
 from evidence import build_decision_evidence
 from lookup_engine import PriceResult as _PriceResult
-from lookup_engine import parallel_lookup
 from ocr_extractor import extract_identifiers
 from quality import assess_crop_quality
-from retailer_search import enrich_retailer_matches
+from retrieval_router import retrieve_candidates
 from routing import classify_crop_type
 from runtime import (
     cv2,
@@ -34,22 +32,19 @@ from scan_support import (
     empty_scan_result,
     error_result,
     extract_box,
-    extract_retailer_price_results,
     finalize_result_state,
     marketplace_skip_reason,
     merge_identifier_preferences,
     merge_retailer_lookup,
     prepare_barcode_image,
     prepare_image,
-    promote_external_visual_candidate,
     serialize_candidate,
     set_retailer_skip_reason,
     summarize_semantic_status,
     to_float,
 )
 from visual_fusion import compute_visual_support, tokenize
-from visual_lookup import run_visual_lookup
-from visual_retrieval import load_reference_catalog, retrieve_visual_candidates
+from visual_retrieval import load_reference_catalog
 
 FURTHER_ANALYSIS_CONFIDENCE = 0.6
 VISUAL_LOOKUP_MIN_OCR_CONFIDENCE = 0.45
@@ -111,8 +106,8 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
         padded_crop = _extract_box(processed, proposal.box, extra_padding_ratio=0.1)
         whole_image_barcode = processed if index < 2 else None
         barcode = _resolve_barcode(crop, padded_crop=padded_crop, whole_image=whole_image_barcode)
-        should_run_ocr = (
-            proposal.source != "barcode_detector" and ocr_crops_used < MAX_OCR_CROPS_PER_SCAN
+        should_run_ocr = ocr_crops_used < MAX_OCR_CROPS_PER_SCAN and (
+            proposal.source != "barcode_detector" or not barcode.get("value")
         )
         identifiers = empty_identifiers(crop)
         if should_run_ocr:
@@ -132,16 +127,50 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
         route = classify_crop_type(
             crop, quality=quality, ocr_hint=str(identifiers.get("ocr_text_raw") or "")
         )
-        visual_result = retrieve_visual_candidates(
-            crop,
-            crop_type=route.crop_type,
-            quality_score=quality.quality_score,
-        ).as_dict()
-        identifiers["visual_signal_strength"] = visual_result["visual_signal_strength"]
+        router_result = await retrieve_candidates(
+            _encode_crop_bytes(crop),
+            {
+                "crop_index": index,
+                "crop_count": len(proposals),
+                "crop_type": route.crop_type,
+                "quality_score": quality.quality_score,
+                "search_limit": search_limit,
+            },
+            identifiers,
+            barcode,
+        )
+        visual_result = (
+            router_result.get("visual_result")
+            if isinstance(router_result.get("visual_result"), dict)
+            else {
+                "visual_candidates": [],
+                "visual_signal_strength": 0.0,
+                "best_visual_candidate": None,
+                "visual_blocker": None,
+                "retrieval_mode": "disabled",
+            }
+        )
+        identifiers["visual_signal_strength"] = to_float(
+            visual_result.get("visual_signal_strength")
+        )
 
-        lookup_candidates = await parallel_lookup(identifiers)
-        retailer_lookup = _empty_retailer_lookup()
-        all_candidates = [*lookup_candidates]
+        retailer_lookup = set_retailer_skip_reason(
+            _empty_retailer_lookup(),
+            skipped_reason=marketplace_skip_reason(
+                crop_index=index,
+                search_limit=search_limit,
+                route_name=route.crop_type,
+            ),
+        )
+        if isinstance(router_result.get("retailer_lookup"), dict):
+            retailer_lookup = merge_retailer_lookup(
+                retailer_lookup,
+                router_result["retailer_lookup"],
+            )
+
+        all_candidates = dedupe_price_results(
+            list(router_result.get("price_results") or [])
+        )
         best_candidate, scored_candidates = choose_best_candidate(identifiers, all_candidates)
         ocr_tokens = tokenize(identifiers.get("ocr_text_raw") or identifiers.get("ocr_text"))
         barcode_count = 1 if identifiers.get("upc") else 0
@@ -151,72 +180,25 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             candidates=all_candidates,
             analysis_confidence=FURTHER_ANALYSIS_CONFIDENCE,
         )
-        retry_triggered = status_before_visual in {"WEAK_SIGNAL", "NO_SIGNAL"}
-        visual_lookup_result: dict[str, object] | None = None
-        visual_support = {
-            "support_score": 0.0,
-            "agreement_tokens": [],
-            "visual_status": "NONE",
-            "top_match": None,
-            "match_count": 0,
-        }
-        visual_lookup_reason = "not_needed"
-        if retry_triggered:
-            if _should_run_visual_lookup(
-                proposal=proposal,
-                quality_score=quality.quality_score,
-                identifiers=identifiers,
-            ):
-                visual_lookup_result = _run_visual_candidate_lookup(crop)
-                visual_result = promote_external_visual_candidate(
-                    visual_result,
-                    visual_lookup_result,
-                )
-                identifiers["visual_signal_strength"] = visual_result["visual_signal_strength"]
-                visual_support = compute_visual_support(
-                    visual_lookup_result, ocr_tokens, barcode_count
-                )
-                visual_lookup_reason = str(visual_lookup_result.get("reason") or "unknown")
-            else:
-                visual_lookup_result = {
-                    "source": "none",
-                    "matches": [],
-                    "top_match": None,
-                    "rank_score": 0.0,
-                    "confidence": 0.0,
-                    "reason": "below_visual_lookup_threshold",
-                }
-                visual_lookup_reason = "below_visual_lookup_threshold"
+        visual_lookup_result = (
+            router_result.get("visual_lookup")
+            if isinstance(router_result.get("visual_lookup"), dict)
+            else None
+        )
+        retry_triggered = visual_lookup_result is not None
+        visual_support = compute_visual_support(visual_lookup_result, ocr_tokens, barcode_count)
+        visual_lookup_reason = str(
+            (visual_lookup_result or {}).get("reason")
+            or visual_result.get("visual_blocker")
+            or "not_run"
+        )
         identifiers["visual_support_score"] = visual_support["support_score"]
         identifiers["visual_support_status"] = visual_support["visual_status"]
         identifiers["visual_agreement_count"] = len(visual_support["agreement_tokens"])
-        retailer_lookup = set_retailer_skip_reason(
-            retailer_lookup,
-            skipped_reason=marketplace_skip_reason(
-                crop_index=index,
-                search_limit=search_limit,
-                route_name=route.crop_type,
-            ),
-        )
         if bool(retailer_lookup.get("eligible")):
             marketplace_eligible_count += 1
+        if bool(retailer_lookup.get("attempted")):
             marketplace_attempt_count += 1
-            retailer_lookup = merge_retailer_lookup(
-                retailer_lookup,
-                await enrich_retailer_matches(
-                    identifiers,
-                    crop_index=index,
-                    crop_count=len(proposals),
-                    best_candidate=best_candidate,
-                    visual_lookup_result=visual_lookup_result,
-                ),
-            )
-            retailer_candidates = extract_retailer_price_results(retailer_lookup)
-            if retailer_candidates:
-                all_candidates = dedupe_price_results([*all_candidates, *retailer_candidates])
-                best_candidate, scored_candidates = choose_best_candidate(
-                    identifiers, all_candidates
-                )
         retrieval_modes.add(str(visual_result.get("retrieval_mode") or "blocked"))
 
         retrieval_failure_reason = choose_retrieval_failure_reason(
@@ -301,6 +283,13 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
             "visual_lookup": visual_lookup_result,
             "retailer_lookup": retailer_lookup,
             "visual_support": visual_support,
+            "retrieval_router": {
+                "status": router_result.get("status"),
+                "strategy_order": router_result.get("strategy_order"),
+                "retailer_inference": router_result.get("retailer_inference"),
+                "evidence": router_result.get("evidence"),
+                "errors": router_result.get("errors"),
+            },
             **visual_result,
             "decision": decision,
         }
@@ -359,7 +348,13 @@ async def scan_image_bytes(raw: bytes, options: ScanOptions | None = None) -> di
 
 async def scan_image_path(path: Path, options: ScanOptions | None = None) -> dict[str, object]:
     options = options or ScanOptions(source_name=path.name)
-    return await scan_image_bytes(path.read_bytes(), options)
+    try:
+        raw = path.read_bytes()
+    except FileNotFoundError:
+        return error_result("missing_input_file", source_name=options.source_name)
+    except OSError:
+        return error_result("unreadable_input_file", source_name=options.source_name)
+    return await scan_image_bytes(raw, options)
 
 
 def _resolve_barcode(crop: Any, *, padded_crop: Any, whole_image: Any | None) -> dict[str, object]:
@@ -412,51 +407,16 @@ def _normalize_box_for_processed(
         max(1, int(height * scale_y)),
     )
 
-
-def _run_visual_candidate_lookup(crop: Any) -> dict[str, object]:
+def _encode_crop_bytes(crop: Any) -> bytes:
     if cv2 is None or crop is None or not getattr(crop, "size", 0):
-        return {
-            "source": "none",
-            "matches": [],
-            "top_match": None,
-            "rank_score": 0.0,
-            "reason": "invalid_crop",
-        }
+        return b""
     try:
         success, encoded = cv2.imencode(".jpg", crop)
-    except Exception as exc:
-        return {
-            "source": "none",
-            "matches": [],
-            "top_match": None,
-            "rank_score": 0.0,
-            "reason": f"crop_encode_failed:{type(exc).__name__}",
-        }
+    except Exception:
+        return b""
     if not success:
-        return {
-            "source": "none",
-            "matches": [],
-            "top_match": None,
-            "rank_score": 0.0,
-            "reason": "crop_encode_failed",
-        }
-    temp_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as handle:
-            handle.write(encoded.tobytes())
-            temp_path = Path(handle.name)
-        return run_visual_lookup(str(temp_path))
-    except Exception as exc:
-        return {
-            "source": "none",
-            "matches": [],
-            "top_match": None,
-            "rank_score": 0.0,
-            "reason": f"visual_lookup_failed:{type(exc).__name__}",
-        }
-    finally:
-        if temp_path is not None:
-            temp_path.unlink(missing_ok=True)
+        return b""
+    return encoded.tobytes()
 
 
 def _should_run_visual_lookup(
