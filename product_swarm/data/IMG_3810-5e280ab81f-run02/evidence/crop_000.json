@@ -1,0 +1,14 @@
+{
+  "crop_id": "crop_000",
+  "ocr_text": "HER & HEATER MILK FROT",
+  "ocr_confidence": 0.905,
+  "model_fragments": [],
+  "brand_guess": "Her",
+  "visual_caption": "Her red product package",
+  "colors": [
+    "red"
+  ],
+  "category_hint": "product package",
+  "phash": "81a70f9d59347696",
+  "notes": []
+}

@@ -1,0 +1,20 @@
+{
+  "job_id": "browser_probe",
+  "success": true,
+  "url": "data:text/html,<html><body><h1>probe ok</h1></body></html>",
+  "diagnostics_path": "data/browser_probe/artifacts/runtime/browser_launch/launch_diagnostics.json",
+  "selected_launch_config": {
+    "executable_path": "",
+    "launch_config": {
+      "args": [],
+      "browser_type": "chromium",
+      "channel": "",
+      "env_overrides": {},
+      "headless": true,
+      "profile_name": "playwright_default",
+      "timeout_ms": 0
+    }
+  },
+  "title": "",
+  "content_snippet": "<html><head></head><body><h1>probe ok</h1></body></html>"
+}

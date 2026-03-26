@@ -1,0 +1,9 @@
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f-run03", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"crop_id": "crop_000", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_001", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_002", "event": "crop_ready", "query_count": 8}
+{"crop_id": "crop_003", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_004", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_005", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_006", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_007", "event": "crop_ready", "query_count": 2}

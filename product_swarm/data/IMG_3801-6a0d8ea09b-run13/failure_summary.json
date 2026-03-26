@@ -1,0 +1,13 @@
+{
+  "job_id": "IMG_3801-6a0d8ea09b-run13",
+  "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3801.JPG",
+  "mode": "direct",
+  "stage": "direct_mode",
+  "failed_at": "2026-03-26T16:28:13.789154+00:00",
+  "error_type": "CancelledError",
+  "error_message": "",
+  "traceback_path": "data/IMG_3801-6a0d8ea09b-run13/artifacts/runtime/failures/traceback.txt",
+  "last_known_state_summary_path": null,
+  "browser_validation_summary_path": "data/IMG_3801-6a0d8ea09b-run13/browser_validation_summary.json",
+  "recorded_at": "2026-03-26T16:28:13.996281+00:00"
+}

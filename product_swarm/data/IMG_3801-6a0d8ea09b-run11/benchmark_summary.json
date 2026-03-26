@@ -1,0 +1,21 @@
+{
+  "job_id": "IMG_3801-6a0d8ea09b-run11",
+  "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3801.JPG",
+  "status": "failed",
+  "num_crops": 5,
+  "num_queries": 16,
+  "num_engine_runs": 15,
+  "browser_engines_with_page_loads": [
+    "amazon_engine",
+    "china_engine",
+    "generic_web_engine"
+  ],
+  "raw_links_found": 113,
+  "normalized_candidates_emitted": 1,
+  "top_candidate_engine": "",
+  "top_candidate_evidence_tier": "none",
+  "ocr_only_result": false,
+  "browser_backed_result": false,
+  "browser_launch_outcome": "ready",
+  "failure_error_type": "CancelledError"
+}

@@ -1,0 +1,999 @@
+{
+  "job_id": "IMG_3810-5e280ab81f",
+  "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg",
+  "num_crops": 8,
+  "num_queries": 42,
+  "num_engine_runs": 8,
+  "num_candidates": 5,
+  "top_products": [
+    {
+      "engine": "ocr_engine",
+      "source": "ocr_evidence",
+      "crop_id": "crop_000",
+      "query": "HER & HEATER MILK FROT",
+      "title": "HER & HEATER MILK FROT",
+      "url": null,
+      "image_url": null,
+      "price": null,
+      "brand": "Her",
+      "model": null,
+      "raw_confidence": 0.905,
+      "signals": {
+        "ocr_overlap": 1.0,
+        "model_overlap": 0.0,
+        "brand_match": 1.0,
+        "image_similarity": 0.0,
+        "cross_engine_support": 0.25
+      },
+      "normalized_score": 1.381,
+      "raw": {
+        "notes": []
+      }
+    },
+    {
+      "engine": "ocr_engine",
+      "source": "ocr_evidence",
+      "crop_id": "crop_003",
+      "query": "4 k= conversion k= \u2018Automatic constant temperature intelligent heater",
+      "title": "4 k= conversion k= \u2018Automatic constant temperature intelligent heater",
+      "url": null,
+      "image_url": null,
+      "price": null,
+      "brand": "Automatic",
+      "model": null,
+      "raw_confidence": 0.708,
+      "signals": {
+        "ocr_overlap": 1.0,
+        "model_overlap": 0.0,
+        "brand_match": 1.0,
+        "image_similarity": 0.0,
+        "cross_engine_support": 0.25
+      },
+      "normalized_score": 1.183,
+      "raw": {
+        "notes": []
+      }
+    },
+    {
+      "engine": "ocr_engine",
+      "source": "ocr_evidence",
+      "crop_id": "crop_004",
+      "query": "9) Ny Wada) jean}",
+      "title": "9) Ny Wada) jean}",
+      "url": null,
+      "image_url": null,
+      "price": null,
+      "brand": "Wada",
+      "model": null,
+      "raw_confidence": 0.633,
+      "signals": {
+        "ocr_overlap": 1.0,
+        "model_overlap": 0.0,
+        "brand_match": 1.0,
+        "image_similarity": 0.0,
+        "cross_engine_support": 0.25
+      },
+      "normalized_score": 1.109,
+      "raw": {
+        "notes": []
+      }
+    },
+    {
+      "engine": "ocr_engine",
+      "source": "ocr_evidence",
+      "crop_id": "crop_002",
+      "query": "f Jk J] L JH A Citrus Juicer",
+      "title": "f Jk J] L JH A Citrus Juicer",
+      "url": null,
+      "image_url": null,
+      "price": null,
+      "brand": "Citrus",
+      "model": null,
+      "raw_confidence": 0.62,
+      "signals": {
+        "ocr_overlap": 1.0,
+        "model_overlap": 0.0,
+        "brand_match": 1.0,
+        "image_similarity": 0.0,
+        "cross_engine_support": 0.25
+      },
+      "normalized_score": 1.096,
+      "raw": {
+        "notes": []
+      }
+    },
+    {
+      "engine": "ocr_engine",
+      "source": "ocr_evidence",
+      "crop_id": "crop_001",
+      "query": "SELRSAEED, SASACTES Model WBIOZT $ SSS SA LSCHNAGD 2 SKAIMK LETNHSTSLINTS, LST S) *",
+      "title": "SELRSAEED, SASACTES Model WBIOZT $ SSS SA LSCHNAGD 2 SKAIMK LETNHSTSLINTS, LST S) *",
+      "url": null,
+      "image_url": null,
+      "price": null,
+      "brand": "Selrsaeed",
+      "model": null,
+      "raw_confidence": 0.467,
+      "signals": {
+        "ocr_overlap": 1.0,
+        "model_overlap": 0.0,
+        "brand_match": 1.0,
+        "image_similarity": 0.0,
+        "cross_engine_support": 0.25
+      },
+      "normalized_score": 0.942,
+      "raw": {
+        "notes": []
+      }
+    }
+  ],
+  "crop_results": [
+    {
+      "crop": {
+        "crop_id": "crop_000",
+        "image_path": "data/IMG_3810-5e280ab81f/crops/crop_000.jpg",
+        "box": [
+          315,
+          1367,
+          854,
+          909
+        ],
+        "width": 854,
+        "height": 909,
+        "quality_score": 268.289,
+        "phash": "81a70f9d59347696",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_000",
+        "ocr_text": "HER & HEATER MILK FROT",
+        "ocr_confidence": 0.905,
+        "model_fragments": [],
+        "brand_guess": "Her",
+        "visual_caption": "Her red product package",
+        "colors": [
+          "red"
+        ],
+        "category_hint": "product package",
+        "phash": "81a70f9d59347696",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_000",
+          "query": "HER & HEATER MILK FROT",
+          "query_type": "ocr_exact",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_000",
+          "query": "Her product package",
+          "query_type": "brand_category",
+          "priority": 3
+        },
+        {
+          "crop_id": "crop_000",
+          "query": "Her red product package",
+          "query_type": "caption",
+          "priority": 4
+        },
+        {
+          "crop_id": "crop_000",
+          "query": "site:amazon.com Her",
+          "query_type": "retailer_restricted",
+          "priority": 5
+        },
+        {
+          "crop_id": "crop_000",
+          "query": "site:taobao.com Her",
+          "query_type": "china_source",
+          "priority": 6
+        },
+        {
+          "crop_id": "crop_000",
+          "query": "site:jd.com Her",
+          "query_type": "china_source",
+          "priority": 7
+        },
+        {
+          "crop_id": "crop_000",
+          "query": "HER & HEATER MILK FROT product",
+          "query_type": "fallback_general",
+          "priority": 8
+        }
+      ],
+      "candidates": [
+        {
+          "engine": "ocr_engine",
+          "source": "ocr_evidence",
+          "crop_id": "crop_000",
+          "query": "HER & HEATER MILK FROT",
+          "title": "HER & HEATER MILK FROT",
+          "url": null,
+          "image_url": null,
+          "price": null,
+          "brand": "Her",
+          "model": null,
+          "raw_confidence": 0.905,
+          "signals": {
+            "ocr_overlap": 1.0,
+            "model_overlap": 0.0,
+            "brand_match": 1.0,
+            "image_similarity": 0.0,
+            "cross_engine_support": 0.25
+          },
+          "normalized_score": 1.343,
+          "raw": {
+            "notes": []
+          }
+        }
+      ],
+      "best_candidate": {
+        "engine": "ocr_engine",
+        "source": "ocr_evidence",
+        "crop_id": "crop_000",
+        "query": "HER & HEATER MILK FROT",
+        "title": "HER & HEATER MILK FROT",
+        "url": null,
+        "image_url": null,
+        "price": null,
+        "brand": "Her",
+        "model": null,
+        "raw_confidence": 0.905,
+        "signals": {
+          "ocr_overlap": 1.0,
+          "model_overlap": 0.0,
+          "brand_match": 1.0,
+          "image_similarity": 0.0,
+          "cross_engine_support": 0.25
+        },
+        "normalized_score": 1.343,
+        "raw": {
+          "notes": []
+        }
+      }
+    },
+    {
+      "crop": {
+        "crop_id": "crop_001",
+        "image_path": "data/IMG_3810-5e280ab81f/crops/crop_001.jpg",
+        "box": [
+          2730,
+          1097,
+          697,
+          552
+        ],
+        "width": 697,
+        "height": 552,
+        "quality_score": 742.425,
+        "phash": "f2390e47656a554d",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_001",
+        "ocr_text": "SELRSAEED, SASACTES Model WBIOZT $ SSS SA LSCHNAGD 2 SKAIMK LETNHSTSLINTS, LST S) *",
+        "ocr_confidence": 0.467,
+        "model_fragments": [],
+        "brand_guess": "Selrsaeed",
+        "visual_caption": "Selrsaeed product package",
+        "colors": [],
+        "category_hint": "product package",
+        "phash": "f2390e47656a554d",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_001",
+          "query": "SELRSAEED, SASACTES Model WBIOZT $ SSS SA LSCHNAGD 2 SKAIMK LETNHSTSLINTS, LST S) *",
+          "query_type": "ocr_exact",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "SELRSAEED, SASACTES Model WBIOZT $ SSS",
+          "query_type": "ocr_fuzzy",
+          "priority": 2
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "Selrsaeed product package",
+          "query_type": "brand_category",
+          "priority": 3
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "site:amazon.com Selrsaeed",
+          "query_type": "retailer_restricted",
+          "priority": 5
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "site:taobao.com Selrsaeed",
+          "query_type": "china_source",
+          "priority": 6
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "site:jd.com Selrsaeed",
+          "query_type": "china_source",
+          "priority": 7
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "SELRSAEED, SASACTES Model WBIOZT $ SSS SA LSCHNAGD 2 SKAIMK LETNHSTSLINTS, LST S) * product",
+          "query_type": "fallback_general",
+          "priority": 8
+        }
+      ],
+      "candidates": [
+        {
+          "engine": "ocr_engine",
+          "source": "ocr_evidence",
+          "crop_id": "crop_001",
+          "query": "SELRSAEED, SASACTES Model WBIOZT $ SSS SA LSCHNAGD 2 SKAIMK LETNHSTSLINTS, LST S) *",
+          "title": "SELRSAEED, SASACTES Model WBIOZT $ SSS SA LSCHNAGD 2 SKAIMK LETNHSTSLINTS, LST S) *",
+          "url": null,
+          "image_url": null,
+          "price": null,
+          "brand": "Selrsaeed",
+          "model": null,
+          "raw_confidence": 0.467,
+          "signals": {
+            "ocr_overlap": 1.0,
+            "model_overlap": 0.0,
+            "brand_match": 1.0,
+            "image_similarity": 0.0,
+            "cross_engine_support": 0.25
+          },
+          "normalized_score": 0.904,
+          "raw": {
+            "notes": []
+          }
+        }
+      ],
+      "best_candidate": {
+        "engine": "ocr_engine",
+        "source": "ocr_evidence",
+        "crop_id": "crop_001",
+        "query": "SELRSAEED, SASACTES Model WBIOZT $ SSS SA LSCHNAGD 2 SKAIMK LETNHSTSLINTS, LST S) *",
+        "title": "SELRSAEED, SASACTES Model WBIOZT $ SSS SA LSCHNAGD 2 SKAIMK LETNHSTSLINTS, LST S) *",
+        "url": null,
+        "image_url": null,
+        "price": null,
+        "brand": "Selrsaeed",
+        "model": null,
+        "raw_confidence": 0.467,
+        "signals": {
+          "ocr_overlap": 1.0,
+          "model_overlap": 0.0,
+          "brand_match": 1.0,
+          "image_similarity": 0.0,
+          "cross_engine_support": 0.25
+        },
+        "normalized_score": 0.904,
+        "raw": {
+          "notes": []
+        }
+      }
+    },
+    {
+      "crop": {
+        "crop_id": "crop_002",
+        "image_path": "data/IMG_3810-5e280ab81f/crops/crop_002.jpg",
+        "box": [
+          2723,
+          396,
+          571,
+          649
+        ],
+        "width": 571,
+        "height": 649,
+        "quality_score": 214.106,
+        "phash": "a1cb54b57b8449ba",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_002",
+        "ocr_text": "f Jk J] L JH A Citrus Juicer",
+        "ocr_confidence": 0.62,
+        "model_fragments": [],
+        "brand_guess": "Citrus",
+        "visual_caption": "Citrus red product package",
+        "colors": [
+          "red"
+        ],
+        "category_hint": "product package",
+        "phash": "a1cb54b57b8449ba",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_002",
+          "query": "f Jk J] L JH A Citrus Juicer",
+          "query_type": "ocr_exact",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_002",
+          "query": "f Jk J] L JH A",
+          "query_type": "ocr_fuzzy",
+          "priority": 2
+        },
+        {
+          "crop_id": "crop_002",
+          "query": "Citrus product package",
+          "query_type": "brand_category",
+          "priority": 3
+        },
+        {
+          "crop_id": "crop_002",
+          "query": "Citrus red product package",
+          "query_type": "caption",
+          "priority": 4
+        },
+        {
+          "crop_id": "crop_002",
+          "query": "site:amazon.com Citrus",
+          "query_type": "retailer_restricted",
+          "priority": 5
+        },
+        {
+          "crop_id": "crop_002",
+          "query": "site:taobao.com Citrus",
+          "query_type": "china_source",
+          "priority": 6
+        },
+        {
+          "crop_id": "crop_002",
+          "query": "site:jd.com Citrus",
+          "query_type": "china_source",
+          "priority": 7
+        },
+        {
+          "crop_id": "crop_002",
+          "query": "f Jk J] L JH A Citrus Juicer product",
+          "query_type": "fallback_general",
+          "priority": 8
+        }
+      ],
+      "candidates": [
+        {
+          "engine": "ocr_engine",
+          "source": "ocr_evidence",
+          "crop_id": "crop_002",
+          "query": "f Jk J] L JH A Citrus Juicer",
+          "title": "f Jk J] L JH A Citrus Juicer",
+          "url": null,
+          "image_url": null,
+          "price": null,
+          "brand": "Citrus",
+          "model": null,
+          "raw_confidence": 0.62,
+          "signals": {
+            "ocr_overlap": 1.0,
+            "model_overlap": 0.0,
+            "brand_match": 1.0,
+            "image_similarity": 0.0,
+            "cross_engine_support": 0.25
+          },
+          "normalized_score": 1.058,
+          "raw": {
+            "notes": []
+          }
+        }
+      ],
+      "best_candidate": {
+        "engine": "ocr_engine",
+        "source": "ocr_evidence",
+        "crop_id": "crop_002",
+        "query": "f Jk J] L JH A Citrus Juicer",
+        "title": "f Jk J] L JH A Citrus Juicer",
+        "url": null,
+        "image_url": null,
+        "price": null,
+        "brand": "Citrus",
+        "model": null,
+        "raw_confidence": 0.62,
+        "signals": {
+          "ocr_overlap": 1.0,
+          "model_overlap": 0.0,
+          "brand_match": 1.0,
+          "image_similarity": 0.0,
+          "cross_engine_support": 0.25
+        },
+        "normalized_score": 1.058,
+        "raw": {
+          "notes": []
+        }
+      }
+    },
+    {
+      "crop": {
+        "crop_id": "crop_003",
+        "image_path": "data/IMG_3810-5e280ab81f/crops/crop_003.jpg",
+        "box": [
+          2895,
+          1527,
+          827,
+          422
+        ],
+        "width": 827,
+        "height": 422,
+        "quality_score": 768.283,
+        "phash": "e09c36aad8e7d416",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_003",
+        "ocr_text": "4 k= conversion k= \u2018Automatic constant temperature intelligent heater",
+        "ocr_confidence": 0.708,
+        "model_fragments": [],
+        "brand_guess": "Automatic",
+        "visual_caption": "Automatic wide package",
+        "colors": [],
+        "category_hint": "wide package",
+        "phash": "e09c36aad8e7d416",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_003",
+          "query": "4 k= conversion k= \u2018Automatic constant temperature intelligent heater",
+          "query_type": "ocr_exact",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_003",
+          "query": "4 k= conversion k= \u2018Automatic constant",
+          "query_type": "ocr_fuzzy",
+          "priority": 2
+        },
+        {
+          "crop_id": "crop_003",
+          "query": "Automatic wide package",
+          "query_type": "brand_category",
+          "priority": 3
+        },
+        {
+          "crop_id": "crop_003",
+          "query": "site:amazon.com Automatic",
+          "query_type": "retailer_restricted",
+          "priority": 5
+        },
+        {
+          "crop_id": "crop_003",
+          "query": "site:taobao.com Automatic",
+          "query_type": "china_source",
+          "priority": 6
+        },
+        {
+          "crop_id": "crop_003",
+          "query": "site:jd.com Automatic",
+          "query_type": "china_source",
+          "priority": 7
+        },
+        {
+          "crop_id": "crop_003",
+          "query": "4 k= conversion k= \u2018Automatic constant temperature intelligent heater product",
+          "query_type": "fallback_general",
+          "priority": 8
+        }
+      ],
+      "candidates": [
+        {
+          "engine": "ocr_engine",
+          "source": "ocr_evidence",
+          "crop_id": "crop_003",
+          "query": "4 k= conversion k= \u2018Automatic constant temperature intelligent heater",
+          "title": "4 k= conversion k= \u2018Automatic constant temperature intelligent heater",
+          "url": null,
+          "image_url": null,
+          "price": null,
+          "brand": "Automatic",
+          "model": null,
+          "raw_confidence": 0.708,
+          "signals": {
+            "ocr_overlap": 1.0,
+            "model_overlap": 0.0,
+            "brand_match": 1.0,
+            "image_similarity": 0.0,
+            "cross_engine_support": 0.25
+          },
+          "normalized_score": 1.146,
+          "raw": {
+            "notes": []
+          }
+        }
+      ],
+      "best_candidate": {
+        "engine": "ocr_engine",
+        "source": "ocr_evidence",
+        "crop_id": "crop_003",
+        "query": "4 k= conversion k= \u2018Automatic constant temperature intelligent heater",
+        "title": "4 k= conversion k= \u2018Automatic constant temperature intelligent heater",
+        "url": null,
+        "image_url": null,
+        "price": null,
+        "brand": "Automatic",
+        "model": null,
+        "raw_confidence": 0.708,
+        "signals": {
+          "ocr_overlap": 1.0,
+          "model_overlap": 0.0,
+          "brand_match": 1.0,
+          "image_similarity": 0.0,
+          "cross_engine_support": 0.25
+        },
+        "normalized_score": 1.146,
+        "raw": {
+          "notes": []
+        }
+      }
+    },
+    {
+      "crop": {
+        "crop_id": "crop_004",
+        "image_path": "data/IMG_3810-5e280ab81f/crops/crop_004.jpg",
+        "box": [
+          2935,
+          1894,
+          803,
+          429
+        ],
+        "width": 803,
+        "height": 429,
+        "quality_score": 520.805,
+        "phash": "d172f3a0748373e8",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_004",
+        "ocr_text": "9) Ny Wada) jean}",
+        "ocr_confidence": 0.633,
+        "model_fragments": [],
+        "brand_guess": "Wada",
+        "visual_caption": "Wada red wide package",
+        "colors": [
+          "red"
+        ],
+        "category_hint": "wide package",
+        "phash": "d172f3a0748373e8",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_004",
+          "query": "9) Ny Wada) jean}",
+          "query_type": "ocr_exact",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_004",
+          "query": "Wada wide package",
+          "query_type": "brand_category",
+          "priority": 3
+        },
+        {
+          "crop_id": "crop_004",
+          "query": "Wada red wide package",
+          "query_type": "caption",
+          "priority": 4
+        },
+        {
+          "crop_id": "crop_004",
+          "query": "site:amazon.com Wada",
+          "query_type": "retailer_restricted",
+          "priority": 5
+        },
+        {
+          "crop_id": "crop_004",
+          "query": "site:taobao.com Wada",
+          "query_type": "china_source",
+          "priority": 6
+        },
+        {
+          "crop_id": "crop_004",
+          "query": "site:jd.com Wada",
+          "query_type": "china_source",
+          "priority": 7
+        },
+        {
+          "crop_id": "crop_004",
+          "query": "9) Ny Wada) jean} product",
+          "query_type": "fallback_general",
+          "priority": 8
+        }
+      ],
+      "candidates": [
+        {
+          "engine": "ocr_engine",
+          "source": "ocr_evidence",
+          "crop_id": "crop_004",
+          "query": "9) Ny Wada) jean}",
+          "title": "9) Ny Wada) jean}",
+          "url": null,
+          "image_url": null,
+          "price": null,
+          "brand": "Wada",
+          "model": null,
+          "raw_confidence": 0.633,
+          "signals": {
+            "ocr_overlap": 1.0,
+            "model_overlap": 0.0,
+            "brand_match": 1.0,
+            "image_similarity": 0.0,
+            "cross_engine_support": 0.25
+          },
+          "normalized_score": 1.071,
+          "raw": {
+            "notes": []
+          }
+        }
+      ],
+      "best_candidate": {
+        "engine": "ocr_engine",
+        "source": "ocr_evidence",
+        "crop_id": "crop_004",
+        "query": "9) Ny Wada) jean}",
+        "title": "9) Ny Wada) jean}",
+        "url": null,
+        "image_url": null,
+        "price": null,
+        "brand": "Wada",
+        "model": null,
+        "raw_confidence": 0.633,
+        "signals": {
+          "ocr_overlap": 1.0,
+          "model_overlap": 0.0,
+          "brand_match": 1.0,
+          "image_similarity": 0.0,
+          "cross_engine_support": 0.25
+        },
+        "normalized_score": 1.071,
+        "raw": {
+          "notes": []
+        }
+      }
+    },
+    {
+      "crop": {
+        "crop_id": "crop_005",
+        "image_path": "data/IMG_3810-5e280ab81f/crops/crop_005.jpg",
+        "box": [
+          561,
+          186,
+          2230,
+          116
+        ],
+        "width": 2230,
+        "height": 116,
+        "quality_score": 53.43,
+        "phash": "819d613d4fa75169",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_005",
+        "ocr_text": "",
+        "ocr_confidence": 0.95,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "light wide package",
+        "colors": [
+          "light"
+        ],
+        "category_hint": "wide package",
+        "phash": "819d613d4fa75169",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_005",
+          "query": "light wide package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_005",
+          "query": "light wide package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ],
+      "candidates": [],
+      "best_candidate": null
+    },
+    {
+      "crop": {
+        "crop_id": "crop_006",
+        "image_path": "data/IMG_3810-5e280ab81f/crops/crop_006.jpg",
+        "box": [
+          1349,
+          2447,
+          929,
+          262
+        ],
+        "width": 929,
+        "height": 262,
+        "quality_score": 194.285,
+        "phash": "95353e6366e0454f",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_006",
+        "ocr_text": "",
+        "ocr_confidence": 0.95,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "light wide package",
+        "colors": [
+          "light"
+        ],
+        "category_hint": "wide package",
+        "phash": "95353e6366e0454f",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_006",
+          "query": "light wide package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_006",
+          "query": "light wide package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ],
+      "candidates": [],
+      "best_candidate": null
+    },
+    {
+      "crop": {
+        "crop_id": "crop_007",
+        "image_path": "data/IMG_3810-5e280ab81f/crops/crop_007.jpg",
+        "box": [
+          3488,
+          1821,
+          477,
+          492
+        ],
+        "width": 477,
+        "height": 492,
+        "quality_score": 335.875,
+        "phash": "fa34ce8426d945da",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_007",
+        "ocr_text": "",
+        "ocr_confidence": 0.95,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "red product package",
+        "colors": [
+          "red"
+        ],
+        "category_hint": "product package",
+        "phash": "fa34ce8426d945da",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_007",
+          "query": "red product package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_007",
+          "query": "red product package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ],
+      "candidates": [],
+      "best_candidate": null
+    }
+  ],
+  "blocked_pages": [],
+  "review_packets": [
+    {
+      "crop_id": "crop_005",
+      "reason": "no_candidates",
+      "evidence": {
+        "crop_id": "crop_005",
+        "ocr_text": "",
+        "ocr_confidence": 0.95,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "light wide package",
+        "colors": [
+          "light"
+        ],
+        "category_hint": "wide package",
+        "phash": "819d613d4fa75169",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_005",
+          "query": "light wide package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_005",
+          "query": "light wide package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "crop_id": "crop_006",
+      "reason": "no_candidates",
+      "evidence": {
+        "crop_id": "crop_006",
+        "ocr_text": "",
+        "ocr_confidence": 0.95,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "light wide package",
+        "colors": [
+          "light"
+        ],
+        "category_hint": "wide package",
+        "phash": "95353e6366e0454f",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_006",
+          "query": "light wide package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_006",
+          "query": "light wide package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "crop_id": "crop_007",
+      "reason": "no_candidates",
+      "evidence": {
+        "crop_id": "crop_007",
+        "ocr_text": "",
+        "ocr_confidence": 0.95,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "red product package",
+        "colors": [
+          "red"
+        ],
+        "category_hint": "product package",
+        "phash": "fa34ce8426d945da",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_007",
+          "query": "red product package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_007",
+          "query": "red product package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ]
+    }
+  ]
+}

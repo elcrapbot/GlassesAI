@@ -1,0 +1,30 @@
+{
+  "job_id": "IMG_3801-6a0d8ea09b-run04",
+  "browser_validation_mode": true,
+  "browser_launch": {
+    "outcome": "failed",
+    "reason": "browser_launch_failed",
+    "executable_path": "/home/daniel/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome",
+    "error": "/home/daniel/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome:validation_minimal:TargetClosedError,/home/daniel/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome:baseline:TargetClosedError,/home/daniel/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome:single_process:TargetClosedError,/home/daniel/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome:zygote_off:TargetClosedError,/usr/bin/google-chrome:validation_minimal:TargetClosedError,/usr/bin/google-chrome:baseline:TargetClosedError",
+    "error_message": "BrowserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /home/daniel/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --disable-setuid-sandbox --disable-dev-shm-usage --disable-gpu --disable-background-networking --user-data-dir=/tmp/playwright_chromiumdev_profile-gykjxg --remote-debugging-pipe --no-startup-window\n<launched> pid=41\n[pid=41][err] [41:41:0326/095543.699792:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)\nCall log:\n  - <launching> /home/daniel/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --disable-setuid-sandbox --disable-dev-shm-usage --disable-gpu --disable-background-networking --user-data-dir=/tmp/playwright_chromiumdev_profile-gykjxg --remote-debugging-pipe --no-startup-window\n  - <launched> pid=41\n  - [pid=41][err] [41:41:0326/095543.699792:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)\n  - [pid=41] <gracefully close start>\n  - [pid=41] <kill>\n  - [pid=41] <will force kill>\n  - [pid=41] <process did exit: exitCode=null, signal=SIGTRAP>\n  - [pid=41] starting temporary directories cleanup\n  - [pid=41] finished temporary directories cleanup\n  - [pid=41] <gracefully close end>\n",
+    "diagnostics_path": "data/IMG_3801-6a0d8ea09b-run04/artifacts/runtime/browser_launch/launch_diagnostics.json"
+  },
+  "page_load_outcomes": {},
+  "gatekeeper_decisions": {},
+  "dead_end_counts_by_engine": {},
+  "retry_counts_by_engine": {},
+  "parser_success_by_engine": {},
+  "parser_failure_by_engine": {},
+  "engine_confidence_summaries": {
+    "ocr_engine": {
+      "candidate_count": 1,
+      "avg_raw_confidence": 0.471,
+      "max_raw_confidence": 0.471
+    }
+  },
+  "known_limitations": [
+    "Public-site selectors are best-effort and may drift.",
+    "Blocked or degraded pages can still produce zero candidates even when navigation succeeds.",
+    "This summary measures observed outcomes, not product-match correctness."
+  ]
+}

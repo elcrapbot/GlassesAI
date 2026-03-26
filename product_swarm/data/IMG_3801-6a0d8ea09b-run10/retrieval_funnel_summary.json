@@ -1,0 +1,220 @@
+{
+  "job_id": "IMG_3801-6a0d8ea09b-run10",
+  "crops": {
+    "crop_000": {
+      "queries_generated": 2,
+      "final_candidate_count": 0,
+      "engines": {
+        "unknown": {
+          "engine_started": false,
+          "search_pages_loaded": 0,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        },
+        "ocr_engine": {
+          "engine_started": true,
+          "search_pages_loaded": 0,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        },
+        "amazon_engine": {
+          "engine_started": true,
+          "search_pages_loaded": 2,
+          "raw_result_links_found": 17,
+          "links_kept_after_rerank": 4,
+          "candidate_pages_loaded": 4,
+          "parser_attempts": 4,
+          "parser_successes": 0,
+          "parser_failures": 4,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "authorization_or_bot_gate",
+          "raw_result_links_preview": [
+            "https://www.amazon.com/gp/css/order-history?ref_=nav_orders_first",
+            "https://www.amazon.com/gp/cart/view.html?ref_=nav_cart",
+            "https://www.amazon.com/gp/css/homepage.html?ref_=nav_AccountFlyout_ya",
+            "https://www.amazon.com/gp/css/order-history?ref_=nav_AccountFlyout_orders",
+            "https://www.amazon.com/gp/yourstore?ref_=nav_AccountFlyout_recs",
+            "https://www.amazon.com/gp/history?ref_=nav_AccountFlyout_browsinghistory",
+            "https://www.amazon.com/gp/video/watchlist?ref_=nav_AccountFlyout_ywl",
+            "https://www.amazon.com/gp/video/library?ref_=nav_AccountFlyout_yvl"
+          ],
+          "kept_links_preview": [
+            "https://www.amazon.com/gp/css/homepage.html?ref_=nav_AccountFlyout_ya",
+            "https://www.amazon.com/gp/css/order-history?ref_=nav_AccountFlyout_orders"
+          ]
+        },
+        "china_engine": {
+          "engine_started": true,
+          "search_pages_loaded": 4,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        },
+        "generic_web_engine": {
+          "engine_started": true,
+          "search_pages_loaded": 2,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        }
+      }
+    },
+    "crop_001": {
+      "queries_generated": 8,
+      "engines": {
+        "unknown": {
+          "engine_started": false,
+          "search_pages_loaded": 0,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        },
+        "ocr_engine": {
+          "engine_started": true,
+          "search_pages_loaded": 0,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 1,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        },
+        "amazon_engine": {
+          "engine_started": true,
+          "search_pages_loaded": 8,
+          "raw_result_links_found": 68,
+          "links_kept_after_rerank": 9,
+          "candidate_pages_loaded": 9,
+          "parser_attempts": 9,
+          "parser_successes": 0,
+          "parser_failures": 9,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "authorization_or_bot_gate",
+          "raw_result_links_preview": [
+            "https://www.amazon.com/gp/css/order-history?ref_=nav_orders_first",
+            "https://www.amazon.com/gp/cart/view.html?ref_=nav_cart",
+            "https://www.amazon.com/gp/css/homepage.html?ref_=nav_AccountFlyout_ya",
+            "https://www.amazon.com/gp/css/order-history?ref_=nav_AccountFlyout_orders",
+            "https://www.amazon.com/gp/yourstore?ref_=nav_AccountFlyout_recs",
+            "https://www.amazon.com/gp/history?ref_=nav_AccountFlyout_browsinghistory",
+            "https://www.amazon.com/gp/video/watchlist?ref_=nav_AccountFlyout_ywl",
+            "https://www.amazon.com/gp/video/library?ref_=nav_AccountFlyout_yvl"
+          ],
+          "kept_links_preview": []
+        },
+        "china_engine": {
+          "engine_started": true,
+          "search_pages_loaded": 7,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        }
+      }
+    },
+    "crop_002": {
+      "queries_generated": 2,
+      "engines": {
+        "unknown": {
+          "engine_started": false,
+          "search_pages_loaded": 0,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        }
+      }
+    },
+    "crop_003": {
+      "queries_generated": 2,
+      "engines": {
+        "unknown": {
+          "engine_started": false,
+          "search_pages_loaded": 0,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        }
+      }
+    },
+    "crop_004": {
+      "queries_generated": 2,
+      "engines": {
+        "unknown": {
+          "engine_started": false,
+          "search_pages_loaded": 0,
+          "raw_result_links_found": 0,
+          "links_kept_after_rerank": 0,
+          "candidate_pages_loaded": 0,
+          "parser_attempts": 0,
+          "parser_successes": 0,
+          "parser_failures": 0,
+          "normalized_candidates_emitted": 0,
+          "last_parser_failure_reason": "",
+          "raw_result_links_preview": [],
+          "kept_links_preview": []
+        }
+      }
+    }
+  }
+}

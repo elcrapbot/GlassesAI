@@ -1,0 +1,14 @@
+{
+  "crop_id": "crop_002",
+  "ocr_text": "",
+  "ocr_confidence": 0.0,
+  "model_fragments": [],
+  "brand_guess": null,
+  "visual_caption": "wide package",
+  "colors": [],
+  "category_hint": "wide package",
+  "phash": "d07f155f0d4603f1",
+  "notes": [
+    "evidence_quality:0.000"
+  ]
+}

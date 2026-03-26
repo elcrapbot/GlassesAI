@@ -1,0 +1,11 @@
+httpx
+opencv-python-headless
+Pillow
+imagehash
+playwright
+python-dotenv>=1.0.0
+pytesseract
+pytest
+ruff
+langgraph
+requests

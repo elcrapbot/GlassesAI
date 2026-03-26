@@ -1,0 +1,347 @@
+{
+  "job_id": "IMG_3801-6a0d8ea09b",
+  "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3801.JPG",
+  "num_crops": 5,
+  "num_queries": 16,
+  "num_engine_runs": 20,
+  "num_candidates": 1,
+  "top_products": [
+    {
+      "engine": "ocr_engine",
+      "source": "ocr_evidence",
+      "crop_id": "crop_001",
+      "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream",
+      "title": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream",
+      "url": null,
+      "image_url": null,
+      "price": null,
+      "brand": "Acne",
+      "model": null,
+      "raw_confidence": 0.471,
+      "signals": {
+        "ocr_overlap": 1.0,
+        "model_overlap": 0.0,
+        "brand_match": 1.0,
+        "image_similarity": 0.0,
+        "cross_engine_support": 0.25
+      },
+      "normalized_score": 0.946,
+      "raw": {
+        "notes": []
+      }
+    }
+  ],
+  "crop_results": [
+    {
+      "crop": {
+        "crop_id": "crop_000",
+        "image_path": "data/IMG_3801-6a0d8ea09b/crops/crop_000.jpg",
+        "box": [
+          1330,
+          1081,
+          1209,
+          815
+        ],
+        "width": 1209,
+        "height": 815,
+        "quality_score": 314.952,
+        "phash": "df642d5252b4298f",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_000",
+        "ocr_text": "",
+        "ocr_confidence": 0.95,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "wide package",
+        "colors": [],
+        "category_hint": "wide package",
+        "phash": "df642d5252b4298f",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_000",
+          "query": "wide package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_000",
+          "query": "wide package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ],
+      "candidates": [],
+      "best_candidate": null
+    },
+    {
+      "crop": {
+        "crop_id": "crop_001",
+        "image_path": "data/IMG_3801-6a0d8ea09b/crops/crop_001.jpg",
+        "box": [
+          2684,
+          1668,
+          445,
+          882
+        ],
+        "width": 445,
+        "height": 882,
+        "quality_score": 95.172,
+        "phash": "9576779e6a20948e",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_001",
+        "ocr_text": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream",
+        "ocr_confidence": 0.471,
+        "model_fragments": [],
+        "brand_guess": "Acne",
+        "visual_caption": "Acne blue tall package",
+        "colors": [
+          "blue"
+        ],
+        "category_hint": "tall package",
+        "phash": "9576779e6a20948e",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_001",
+          "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream",
+          "query_type": "ocr_exact",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "ACNE CONTROL acne 6 ody, ash",
+          "query_type": "ocr_fuzzy",
+          "priority": 2
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "Acne tall package",
+          "query_type": "brand_category",
+          "priority": 3
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "Acne blue tall package",
+          "query_type": "caption",
+          "priority": 4
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "site:amazon.com Acne",
+          "query_type": "retailer_restricted",
+          "priority": 5
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "site:taobao.com Acne",
+          "query_type": "china_source",
+          "priority": 6
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "site:jd.com Acne",
+          "query_type": "china_source",
+          "priority": 7
+        },
+        {
+          "crop_id": "crop_001",
+          "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream product",
+          "query_type": "fallback_general",
+          "priority": 8
+        }
+      ],
+      "candidates": [
+        {
+          "engine": "ocr_engine",
+          "source": "ocr_evidence",
+          "crop_id": "crop_001",
+          "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream",
+          "title": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream",
+          "url": null,
+          "image_url": null,
+          "price": null,
+          "brand": "Acne",
+          "model": null,
+          "raw_confidence": 0.471,
+          "signals": {
+            "ocr_overlap": 1.0,
+            "model_overlap": 0.0,
+            "brand_match": 1.0,
+            "image_similarity": 0.0,
+            "cross_engine_support": 0.25
+          },
+          "normalized_score": 0.908,
+          "raw": {
+            "notes": []
+          }
+        }
+      ],
+      "best_candidate": {
+        "engine": "ocr_engine",
+        "source": "ocr_evidence",
+        "crop_id": "crop_001",
+        "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream",
+        "title": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream",
+        "url": null,
+        "image_url": null,
+        "price": null,
+        "brand": "Acne",
+        "model": null,
+        "raw_confidence": 0.471,
+        "signals": {
+          "ocr_overlap": 1.0,
+          "model_overlap": 0.0,
+          "brand_match": 1.0,
+          "image_similarity": 0.0,
+          "cross_engine_support": 0.25
+        },
+        "normalized_score": 0.908,
+        "raw": {
+          "notes": []
+        }
+      }
+    },
+    {
+      "crop": {
+        "crop_id": "crop_002",
+        "image_path": "data/IMG_3801-6a0d8ea09b/crops/crop_002.jpg",
+        "box": [
+          567,
+          2841,
+          2040,
+          117
+        ],
+        "width": 2040,
+        "height": 117,
+        "quality_score": 47.77,
+        "phash": "d07f155f0d4603f1",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_002",
+        "ocr_text": "",
+        "ocr_confidence": 0.0,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "wide package",
+        "colors": [],
+        "category_hint": "wide package",
+        "phash": "d07f155f0d4603f1",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_002",
+          "query": "wide package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_002",
+          "query": "wide package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ],
+      "candidates": [],
+      "best_candidate": null
+    },
+    {
+      "crop": {
+        "crop_id": "crop_003",
+        "image_path": "data/IMG_3801-6a0d8ea09b/crops/crop_003.jpg",
+        "box": [
+          213,
+          2206,
+          511,
+          349
+        ],
+        "width": 511,
+        "height": 349,
+        "quality_score": 122.484,
+        "phash": "948d3fe828cb2acd",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_003",
+        "ocr_text": "",
+        "ocr_confidence": 0.95,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "wide package",
+        "colors": [],
+        "category_hint": "wide package",
+        "phash": "948d3fe828cb2acd",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_003",
+          "query": "wide package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_003",
+          "query": "wide package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ],
+      "candidates": [],
+      "best_candidate": null
+    },
+    {
+      "crop": {
+        "crop_id": "crop_004",
+        "image_path": "data/IMG_3801-6a0d8ea09b/crops/crop_004.jpg",
+        "box": [
+          3464,
+          2497,
+          443,
+          359
+        ],
+        "width": 443,
+        "height": 359,
+        "quality_score": 55.955,
+        "phash": "9c46786f68487e6a",
+        "source": "detector"
+      },
+      "evidence": {
+        "crop_id": "crop_004",
+        "ocr_text": "",
+        "ocr_confidence": 0.95,
+        "model_fragments": [],
+        "brand_guess": null,
+        "visual_caption": "product package",
+        "colors": [],
+        "category_hint": "product package",
+        "phash": "9c46786f68487e6a",
+        "notes": []
+      },
+      "queries": [
+        {
+          "crop_id": "crop_004",
+          "query": "product package",
+          "query_type": "caption",
+          "priority": 1
+        },
+        {
+          "crop_id": "crop_004",
+          "query": "product package product",
+          "query_type": "fallback_general",
+          "priority": 2
+        }
+      ],
+      "candidates": [],
+      "best_candidate": null
+    }
+  ]
+}

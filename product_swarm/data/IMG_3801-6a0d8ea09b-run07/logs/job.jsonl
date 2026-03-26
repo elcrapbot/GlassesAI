@@ -1,0 +1,159 @@
+{"event": "job_started", "job_id": "IMG_3801-6a0d8ea09b-run07", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3801.JPG"}
+{"event": "run_start", "image_path": "/home/daniel/GlassesAI/Test Photos/IMG_3801.JPG", "job_id": "IMG_3801-6a0d8ea09b-run07", "mode": "direct"}
+{"crop_id": "crop_000", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_001", "event": "crop_ready", "query_count": 8}
+{"crop_id": "crop_002", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_003", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_004", "event": "crop_ready", "query_count": 2}
+{"args": ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--disable-background-networking"], "browser_type": "chromium", "channel": "", "engine_count": 4, "env_overrides": {}, "event": "browser_launch_attempt", "executable_path": "", "headless": true, "job_id": "IMG_3801-6a0d8ea09b-run07", "profile_name": "validation_minimal", "timeout_ms": 0}
+{"args": ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--disable-background-networking"], "browser_type": "chromium", "channel": "", "env_overrides": {}, "error": "", "error_message": "", "event": "browser_launch_attempt_result", "executable_path": "", "headless": true, "job_id": "IMG_3801-6a0d8ea09b-run07", "outcome": "ready", "profile_name": "validation_minimal", "timeout_ms": 0}
+{"diagnostics_path": "", "engine_count": 4, "error": "", "error_message": "", "event": "browser_launch", "executable_path": "", "job_id": "IMG_3801-6a0d8ea09b-run07", "launch_config": {"args": ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--disable-background-networking"], "browser_type": "chromium", "channel": "", "env_overrides": {}, "headless": true, "profile_name": "validation_minimal", "timeout_ms": 0}, "outcome": "ready", "reason": "browser_launch_succeeded"}
+{"crop_id": "crop_000", "engine_count": 4, "event": "crop_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"crop_id": "crop_001", "engine_count": 4, "event": "crop_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 8}
+{"crop_id": "crop_002", "engine_count": 4, "event": "crop_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"crop_id": "crop_003", "engine_count": 4, "event": "crop_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"crop_id": "crop_004", "engine_count": 4, "event": "crop_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"crop_id": "crop_000", "engine": "ocr_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "ocr_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_000", "engine": "amazon_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"attempt": 0, "crop_id": "crop_000", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package", "url": "https://www.amazon.com/s?k=wide+package"}
+{"attempt": 0, "crop_id": "crop_000", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package product", "url": "https://www.amazon.com/s?k=wide+package+product"}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "amazon_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "amazon_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_000", "engine": "china_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"attempt": 0, "crop_id": "crop_000", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "wide package", "url": "https://s.taobao.com/search?q=wide+package"}
+{"attempt": 0, "crop_id": "crop_000", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "wide package product", "url": "https://s.taobao.com/search?q=wide+package+product"}
+{"attempt": 0, "crop_id": "crop_000", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "wide package", "url": "https://search.jd.com/Search?keyword=wide+package"}
+{"attempt": 0, "crop_id": "crop_000", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "wide package product", "url": "https://search.jd.com/Search?keyword=wide+package+product"}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "china_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "china_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_000", "engine": "generic_web_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"attempt": 0, "crop_id": "crop_000", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package", "url": "https://duckduckgo.com/?q=wide+package"}
+{"attempt": 0, "crop_id": "crop_000", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package product", "url": "https://duckduckgo.com/?q=wide+package+product"}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "generic_web_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_001", "engine": "ocr_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 8}
+{"candidate_count": 1, "crop_id": "crop_001", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_001", "engine": "ocr_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_001", "engine": "amazon_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 8}
+{"candidate_count": 0, "crop_id": "crop_000", "event": "crop_end", "job_id": "IMG_3801-6a0d8ea09b-run07"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream", "url": "https://www.amazon.com/s?k=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "ACNE CONTROL acne 6 ody, ash", "url": "https://www.amazon.com/s?k=ACNE+CONTROL+acne+6+ody%2C+ash"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "Acne tall package", "url": "https://www.amazon.com/s?k=Acne+tall+package"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "Acne blue tall package", "url": "https://www.amazon.com/s?k=Acne+blue+tall+package"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "site:amazon.com Acne", "url": "https://www.amazon.com/s?k=site%3Aamazon.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "site:taobao.com Acne", "url": "https://www.amazon.com/s?k=site%3Ataobao.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "site:jd.com Acne", "url": "https://www.amazon.com/s?k=site%3Ajd.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream product", "url": "https://www.amazon.com/s?k=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream+product"}
+{"candidate_count": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_001", "engine": "china_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 8}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream", "url": "https://s.taobao.com/search?q=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "ACNE CONTROL acne 6 ody, ash", "url": "https://s.taobao.com/search?q=ACNE+CONTROL+acne+6+ody%2C+ash"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "Acne tall package", "url": "https://s.taobao.com/search?q=Acne+tall+package"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "Acne blue tall package", "url": "https://s.taobao.com/search?q=Acne+blue+tall+package"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "site:amazon.com Acne", "url": "https://s.taobao.com/search?q=site%3Aamazon.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "site:taobao.com Acne", "url": "https://s.taobao.com/search?q=site%3Ataobao.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "site:jd.com Acne", "url": "https://s.taobao.com/search?q=site%3Ajd.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream product", "url": "https://s.taobao.com/search?q=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream+product"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream", "url": "https://search.jd.com/Search?keyword=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "ACNE CONTROL acne 6 ody, ash", "url": "https://search.jd.com/Search?keyword=ACNE+CONTROL+acne+6+ody%2C+ash"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "error": "Error", "event": "page_load_outcome", "outcome": "error", "phase": "search_jd", "query": "Acne tall package", "url": "https://search.jd.com/Search?keyword=Acne+tall+package"}
+{"attempt": 1, "crop_id": "crop_001", "engine": "china_engine", "event": "navigation_retry", "phase": "search_jd", "previous_error": "Error", "query": "Acne tall package", "url": "https://search.jd.com/Search?keyword=Acne+tall+package"}
+{"attempt": 1, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "Acne tall package", "url": "https://search.jd.com/Search?keyword=Acne+tall+package"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "Acne blue tall package", "url": "https://search.jd.com/Search?keyword=Acne+blue+tall+package"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "site:amazon.com Acne", "url": "https://search.jd.com/Search?keyword=site%3Aamazon.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "site:taobao.com Acne", "url": "https://search.jd.com/Search?keyword=site%3Ataobao.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "error": "Error", "event": "page_load_outcome", "outcome": "error", "phase": "search_jd", "query": "site:jd.com Acne", "url": "https://search.jd.com/Search?keyword=site%3Ajd.com+Acne"}
+{"attempt": 1, "crop_id": "crop_001", "engine": "china_engine", "event": "navigation_retry", "phase": "search_jd", "previous_error": "Error", "query": "site:jd.com Acne", "url": "https://search.jd.com/Search?keyword=site%3Ajd.com+Acne"}
+{"attempt": 1, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "site:jd.com Acne", "url": "https://search.jd.com/Search?keyword=site%3Ajd.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "china_engine", "error": "Error", "event": "page_load_outcome", "outcome": "error", "phase": "search_jd", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream product", "url": "https://search.jd.com/Search?keyword=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream+product"}
+{"attempt": 1, "crop_id": "crop_001", "engine": "china_engine", "event": "navigation_retry", "phase": "search_jd", "previous_error": "Error", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream product", "url": "https://search.jd.com/Search?keyword=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream+product"}
+{"attempt": 1, "crop_id": "crop_001", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream product", "url": "https://search.jd.com/Search?keyword=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream+product"}
+{"candidate_count": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_001", "engine": "china_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_001", "engine": "generic_web_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 8}
+{"attempt": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream", "url": "https://duckduckgo.com/?q=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "ACNE CONTROL acne 6 ody, ash", "url": "https://duckduckgo.com/?q=ACNE+CONTROL+acne+6+ody%2C+ash"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "Acne tall package", "url": "https://duckduckgo.com/?q=Acne+tall+package"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "Acne blue tall package", "url": "https://duckduckgo.com/?q=Acne+blue+tall+package"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "site:amazon.com Acne", "url": "https://duckduckgo.com/?q=site%3Aamazon.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "site:taobao.com Acne", "url": "https://duckduckgo.com/?q=site%3Ataobao.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "site:jd.com Acne", "url": "https://duckduckgo.com/?q=site%3Ajd.com+Acne"}
+{"attempt": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream product", "url": "https://duckduckgo.com/?q=ACNE+CONTROL+acne+6+ody%2C+ash+og+salicyhe+sort+re+ream+product"}
+{"candidate_count": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_002", "engine": "ocr_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "ocr_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_002", "engine": "amazon_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"candidate_count": 1, "crop_id": "crop_001", "event": "crop_end", "job_id": "IMG_3801-6a0d8ea09b-run07"}
+{"attempt": 0, "crop_id": "crop_002", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package", "url": "https://www.amazon.com/s?k=wide+package"}
+{"attempt": 0, "crop_id": "crop_002", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package product", "url": "https://www.amazon.com/s?k=wide+package+product"}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "amazon_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "amazon_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_002", "engine": "china_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"attempt": 0, "crop_id": "crop_002", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "wide package", "url": "https://s.taobao.com/search?q=wide+package"}
+{"attempt": 0, "crop_id": "crop_002", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "wide package product", "url": "https://s.taobao.com/search?q=wide+package+product"}
+{"attempt": 0, "crop_id": "crop_002", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "wide package", "url": "https://search.jd.com/Search?keyword=wide+package"}
+{"attempt": 0, "crop_id": "crop_002", "engine": "china_engine", "error": "Error", "event": "page_load_outcome", "outcome": "error", "phase": "search_jd", "query": "wide package product", "url": "https://search.jd.com/Search?keyword=wide+package+product"}
+{"attempt": 1, "crop_id": "crop_002", "engine": "china_engine", "event": "navigation_retry", "phase": "search_jd", "previous_error": "Error", "query": "wide package product", "url": "https://search.jd.com/Search?keyword=wide+package+product"}
+{"attempt": 1, "crop_id": "crop_002", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "wide package product", "url": "https://search.jd.com/Search?keyword=wide+package+product"}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "china_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "china_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_002", "engine": "generic_web_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"attempt": 0, "crop_id": "crop_002", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package", "url": "https://duckduckgo.com/?q=wide+package"}
+{"attempt": 0, "crop_id": "crop_002", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package product", "url": "https://duckduckgo.com/?q=wide+package+product"}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "generic_web_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_003", "engine": "ocr_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "ocr_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_003", "engine": "amazon_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"candidate_count": 0, "crop_id": "crop_002", "event": "crop_end", "job_id": "IMG_3801-6a0d8ea09b-run07"}
+{"attempt": 0, "crop_id": "crop_003", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package", "url": "https://www.amazon.com/s?k=wide+package"}
+{"attempt": 0, "crop_id": "crop_003", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package product", "url": "https://www.amazon.com/s?k=wide+package+product"}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "amazon_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "amazon_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_003", "engine": "china_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"attempt": 0, "crop_id": "crop_003", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "wide package", "url": "https://s.taobao.com/search?q=wide+package"}
+{"attempt": 0, "crop_id": "crop_003", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "wide package product", "url": "https://s.taobao.com/search?q=wide+package+product"}
+{"attempt": 0, "crop_id": "crop_003", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "wide package", "url": "https://search.jd.com/Search?keyword=wide+package"}
+{"attempt": 0, "crop_id": "crop_003", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "wide package product", "url": "https://search.jd.com/Search?keyword=wide+package+product"}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "china_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "china_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_003", "engine": "generic_web_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"attempt": 0, "crop_id": "crop_003", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package", "url": "https://duckduckgo.com/?q=wide+package"}
+{"attempt": 0, "crop_id": "crop_003", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "wide package product", "url": "https://duckduckgo.com/?q=wide+package+product"}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "generic_web_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_004", "engine": "ocr_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "ocr_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_004", "engine": "amazon_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"candidate_count": 0, "crop_id": "crop_003", "event": "crop_end", "job_id": "IMG_3801-6a0d8ea09b-run07"}
+{"attempt": 0, "crop_id": "crop_004", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "product package", "url": "https://www.amazon.com/s?k=product+package"}
+{"attempt": 0, "crop_id": "crop_004", "engine": "amazon_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "product package product", "url": "https://www.amazon.com/s?k=product+package+product"}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "amazon_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "amazon_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_004", "engine": "china_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"attempt": 0, "crop_id": "crop_004", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "product package", "url": "https://s.taobao.com/search?q=product+package"}
+{"attempt": 0, "crop_id": "crop_004", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_taobao", "query": "product package product", "url": "https://s.taobao.com/search?q=product+package+product"}
+{"attempt": 0, "crop_id": "crop_004", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "product package", "url": "https://search.jd.com/Search?keyword=product+package"}
+{"attempt": 0, "crop_id": "crop_004", "engine": "china_engine", "error": "Error", "event": "page_load_outcome", "outcome": "error", "phase": "search_jd", "query": "product package product", "url": "https://search.jd.com/Search?keyword=product+package+product"}
+{"attempt": 1, "crop_id": "crop_004", "engine": "china_engine", "event": "navigation_retry", "phase": "search_jd", "previous_error": "Error", "query": "product package product", "url": "https://search.jd.com/Search?keyword=product+package+product"}
+{"attempt": 1, "crop_id": "crop_004", "engine": "china_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search_jd", "query": "product package product", "url": "https://search.jd.com/Search?keyword=product+package+product"}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "china_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "china_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"crop_id": "crop_004", "engine": "generic_web_engine", "event": "engine_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "query_count": 2}
+{"attempt": 0, "crop_id": "crop_004", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "product package", "url": "https://duckduckgo.com/?q=product+package"}
+{"attempt": 0, "crop_id": "crop_004", "engine": "generic_web_engine", "event": "page_load_outcome", "outcome": "loaded", "phase": "search", "query": "product package product", "url": "https://duckduckgo.com/?q=product+package+product"}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "generic_web_engine", "event": "engine_end", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "ok"}
+{"candidate_count": 0, "crop_id": "crop_004", "event": "crop_end", "job_id": "IMG_3801-6a0d8ea09b-run07"}
+{"event": "result_write_start", "job_id": "IMG_3801-6a0d8ea09b-run07", "path": "data/IMG_3801-6a0d8ea09b-run07/final_result.json"}
+{"event": "result_write_success", "job_id": "IMG_3801-6a0d8ea09b-run07", "path": "data/IMG_3801-6a0d8ea09b-run07/final_result.json"}
+{"browser_validation_mode": true, "event": "browser_validation_summary_written", "job_id": "IMG_3801-6a0d8ea09b-run07", "path": "data/IMG_3801-6a0d8ea09b-run07/browser_validation_summary.json"}
+{"completed_at": "2026-03-26T15:05:51.060459+00:00", "event": "terminal_status_update", "job_id": "IMG_3801-6a0d8ea09b-run07", "status": "completed"}
+{"browser_validation_mode": true, "browser_validation_summary": "data/IMG_3801-6a0d8ea09b-run07/browser_validation_summary.json", "event": "job_completed", "job_id": "IMG_3801-6a0d8ea09b-run07", "num_candidates": 1, "num_crops": 5}

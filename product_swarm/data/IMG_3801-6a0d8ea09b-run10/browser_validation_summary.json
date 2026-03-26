@@ -1,0 +1,47 @@
+{
+  "job_id": "IMG_3801-6a0d8ea09b-run10",
+  "browser_validation_mode": true,
+  "browser_launch": {
+    "outcome": "ready",
+    "reason": "browser_launch_succeeded",
+    "executable_path": "",
+    "error": "",
+    "error_message": "",
+    "diagnostics_path": "",
+    "launch_config": {
+      "args": [
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+        "--disable-background-networking"
+      ],
+      "browser_type": "chromium",
+      "channel": "",
+      "env_overrides": {},
+      "headless": true,
+      "profile_name": "validation_minimal",
+      "timeout_ms": 0
+    }
+  },
+  "page_load_outcomes": {
+    "loaded": 36
+  },
+  "gatekeeper_decisions": {
+    "authorization_or_bot_gate": 13
+  },
+  "dead_end_counts_by_engine": {
+    "amazon_engine": 13
+  },
+  "retry_counts_by_engine": {},
+  "parser_success_by_engine": {},
+  "parser_failure_by_engine": {
+    "amazon_engine": 13
+  },
+  "engine_confidence_summaries": {},
+  "known_limitations": [
+    "Public-site selectors are best-effort and may drift.",
+    "Blocked or degraded pages can still produce zero candidates even when navigation succeeds.",
+    "This summary measures observed outcomes, not product-match correctness."
+  ]
+}

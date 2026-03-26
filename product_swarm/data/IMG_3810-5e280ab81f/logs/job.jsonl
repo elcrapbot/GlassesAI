@@ -1,0 +1,106 @@
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"crop_id": "crop_000", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_001", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_002", "event": "crop_ready", "query_count": 8}
+{"crop_id": "crop_003", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_004", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_005", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_006", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_007", "event": "crop_ready", "query_count": 2}
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"crop_id": "crop_000", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_001", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_002", "event": "crop_ready", "query_count": 8}
+{"crop_id": "crop_003", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_004", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_005", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_006", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_007", "event": "crop_ready", "query_count": 2}
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"crop_id": "crop_000", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_001", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_002", "event": "crop_ready", "query_count": 8}
+{"crop_id": "crop_003", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_004", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_005", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_006", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_007", "event": "crop_ready", "query_count": 2}
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"crop_id": "crop_000", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_001", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_002", "event": "crop_ready", "query_count": 8}
+{"crop_id": "crop_003", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_004", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_005", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_006", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_007", "event": "crop_ready", "query_count": 2}
+{"candidate_count": 1, "crop_id": "crop_000", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "amazon_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_000", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_001", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_001", "engine": "amazon_engine", "event": "engine_ok"}
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"crop_id": "crop_000", "engine": "china_engine", "error": "Error", "event": "engine_failed"}
+{"crop_id": "crop_000", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_001", "engine": "china_engine", "error": "Error", "event": "engine_failed"}
+{"candidate_count": 1, "crop_id": "crop_002", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_001", "engine": "generic_web_engine", "event": "engine_ok"}
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "amazon_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_002", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_003", "engine": "ocr_engine", "event": "engine_ok"}
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "amazon_engine", "event": "engine_ok"}
+{"crop_id": "crop_000", "event": "crop_ready", "query_count": 7}
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"event": "job_started", "job_id": "IMG_3810-5e280ab81f", "source_image": "/home/daniel/GlassesAI/Test Photos/IMG_3810.jpg"}
+{"crop_id": "crop_001", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_002", "event": "crop_ready", "query_count": 8}
+{"crop_id": "crop_001", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_002", "engine": "china_engine", "error": "Error", "event": "engine_failed"}
+{"crop_id": "crop_002", "event": "crop_ready", "query_count": 8}
+{"crop_id": "crop_003", "event": "crop_ready", "query_count": 7}
+{"candidate_count": 0, "crop_id": "crop_003", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_004", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "amazon_engine", "event": "engine_ok"}
+{"crop_id": "crop_003", "engine": "china_engine", "error": "Error", "event": "engine_failed"}
+{"crop_id": "crop_004", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_005", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_006", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_007", "event": "crop_ready", "query_count": 2}
+{"candidate_count": 1, "crop_id": "crop_000", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_001", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_002", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_003", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_004", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_005", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_006", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_007", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_004", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_005", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_005", "engine": "amazon_engine", "event": "engine_ok"}
+{"crop_id": "crop_003", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_004", "event": "crop_ready", "query_count": 7}
+{"crop_id": "crop_005", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_006", "event": "crop_ready", "query_count": 2}
+{"crop_id": "crop_007", "event": "crop_ready", "query_count": 2}
+{"candidate_count": 1, "crop_id": "crop_000", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_001", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_002", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_003", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 1, "crop_id": "crop_004", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_005", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_006", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_007", "engine": "ocr_engine", "event": "engine_ok"}
+{"event": "job_completed_langgraph", "job_id": "IMG_3810-5e280ab81f", "num_candidates": 5, "num_crops": 8}
+{"crop_id": "crop_005", "engine": "china_engine", "error": "Error", "event": "engine_failed"}
+{"candidate_count": 0, "crop_id": "crop_005", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_006", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_006", "engine": "amazon_engine", "event": "engine_ok"}
+{"crop_id": "crop_006", "engine": "china_engine", "error": "Error", "event": "engine_failed"}
+{"candidate_count": 0, "crop_id": "crop_006", "engine": "generic_web_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_007", "engine": "ocr_engine", "event": "engine_ok"}
+{"candidate_count": 0, "crop_id": "crop_007", "engine": "amazon_engine", "event": "engine_ok"}
+{"crop_id": "crop_004", "engine": "china_engine", "error": "Error", "event": "engine_failed"}
+{"candidate_count": 0, "crop_id": "crop_007", "engine": "generic_web_engine", "event": "engine_ok"}
+{"crop_id": "crop_007", "engine": "china_engine", "error": "Error", "event": "engine_failed"}

@@ -1,0 +1,14 @@
+{
+  "crop_id": "crop_004",
+  "ocr_text": "9) Ny Wada) jean}",
+  "ocr_confidence": 0.633,
+  "model_fragments": [],
+  "brand_guess": "Wada",
+  "visual_caption": "Wada red wide package",
+  "colors": [
+    "red"
+  ],
+  "category_hint": "wide package",
+  "phash": "d172f3a0748373e8",
+  "notes": []
+}

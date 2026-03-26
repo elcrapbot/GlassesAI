@@ -1,0 +1,14 @@
+{
+  "crop_id": "crop_002",
+  "ocr_text": "f Jk J] L JH A Citrus Juicer",
+  "ocr_confidence": 0.62,
+  "model_fragments": [],
+  "brand_guess": "Citrus",
+  "visual_caption": "Citrus red product package",
+  "colors": [
+    "red"
+  ],
+  "category_hint": "product package",
+  "phash": "a1cb54b57b8449ba",
+  "notes": []
+}

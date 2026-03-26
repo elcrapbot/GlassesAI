@@ -1,0 +1,14 @@
+{
+  "crop_id": "crop_001",
+  "ocr_text": "ACNE CONTROL acne 6 ody, ash og salicyhe sort re ream",
+  "ocr_confidence": 0.471,
+  "model_fragments": [],
+  "brand_guess": "Acne",
+  "visual_caption": "Acne blue tall package",
+  "colors": [
+    "blue"
+  ],
+  "category_hint": "tall package",
+  "phash": "9576779e6a20948e",
+  "notes": []
+}
